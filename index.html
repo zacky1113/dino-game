@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2bb5ff">
+<title>きょうりゅう だいぼうけん！</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;touch-action:manipulation}
+body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Rounded Mplus 1c","M PLUS Rounded 1c","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif;font-weight:800;color:#33264d;
+ background:linear-gradient(160deg,#53d2ff 0%,#8f7bff 45%,#ff7ac8 75%,#ffd34d 100%);background-size:300% 300%;animation:bgmove 18s ease infinite}
+@keyframes bgmove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+#app{position:relative;width:100%;height:100%;height:100dvh;max-width:900px;margin:0 auto;overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden}
+.screen.active{display:flex;animation:popin .35s ease}
+@keyframes popin{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+button{font-family:inherit;font-weight:900;border:none;cursor:pointer;touch-action:manipulation}
+.big{font-size:clamp(22px,6vw,38px);padding:16px 22px;border-radius:28px;color:#fff;min-height:76px;width:min(92vw,520px);margin:8px 0;
+ box-shadow:0 8px 0 rgba(0,0,0,.22),0 12px 24px rgba(0,0,0,.18);text-shadow:0 3px 0 rgba(0,0,0,.25);transition:transform .08s;position:relative;overflow:hidden}
+.big:active,.card:active,.choice:active{transform:translateY(5px) scale(.98);box-shadow:0 3px 0 rgba(0,0,0,.22)}
+.big::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 2.8s infinite}
+@keyframes shine{0%{left:-60%}60%,100%{left:130%}}
+.b-green{background:linear-gradient(180deg,#4be38a,#14b45c)}
+.b-red{background:linear-gradient(180deg,#ff6b6b,#e0245e)}
+.b-blue{background:linear-gradient(180deg,#4fc3ff,#1e7bff)}
+.b-purple{background:linear-gradient(180deg,#c17bff,#7b3dff)}
+.b-orange{background:linear-gradient(180deg,#ffc94d,#ff8a00)}
+.b-gray{background:linear-gradient(180deg,#a7b0c8,#6c7895)}
+.title{font-size:clamp(34px,10vw,64px);color:#fff;text-align:center;line-height:1.1;margin:6px 0 2px;
+ text-shadow:0 4px 0 #ff4fa3,0 8px 0 #7b3dff,0 12px 20px rgba(0,0,0,.3);animation:wobble 2.4s ease-in-out infinite}
+@keyframes wobble{0%,100%{transform:rotate(-2deg) scale(1)}50%{transform:rotate(2deg) scale(1.04)}}
+.sub{color:#fff;font-size:clamp(18px,5vw,28px);text-shadow:0 2px 0 rgba(0,0,0,.25);text-align:center;margin:6px 0}
+.hero-row{display:flex;justify-content:center;align-items:flex-end;gap:6px;height:min(30vw,170px);margin:6px 0}
+.hero-row .walk{width:min(28vw,160px);animation:bob 1s ease-in-out infinite}
+.hero-row .walk:nth-child(2){animation-delay:.33s}.hero-row .walk:nth-child(3){animation-delay:.66s}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px 0}
+.chip{font-size:clamp(17px,4.6vw,24px);padding:12px 16px;border-radius:22px;background:rgba(255,255,255,.7);color:#5b4a85;min-height:58px;box-shadow:0 5px 0 rgba(0,0,0,.15)}
+.chip.on{background:linear-gradient(180deg,#fff27a,#ffb800);color:#5a2d00;transform:scale(1.07);box-shadow:0 5px 0 #c77d00,0 0 18px #fff6}
+.toggle{font-size:clamp(15px,4vw,20px);padding:10px 14px;border-radius:18px;background:rgba(255,255,255,.75);color:#4a3a70;min-height:50px}
+.toggle.off{opacity:.55}
+.topbar{width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:52px}
+.home{font-size:26px;width:56px;height:52px;border-radius:18px;background:rgba(255,255,255,.8);box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.pill{background:rgba(255,255,255,.85);border-radius:20px;padding:8px 14px;font-size:clamp(16px,4.5vw,22px);color:#5b3ca8}
+.qcard{background:#fffdf5;border-radius:28px;padding:14px;width:min(96vw,640px);box-shadow:0 10px 0 rgba(0,0,0,.12);text-align:center;margin:6px 0;border:5px solid #fff}
+.qtext{font-size:clamp(22px,6.4vw,36px);line-height:1.35;color:#3a2a66}
+.qnote{font-size:clamp(14px,3.8vw,18px);color:#8a6db8;margin-top:4px}
+.qpic{height:min(34vw,170px);margin:6px auto 0;display:flex;justify-content:center}
+.qpic svg{height:100%;width:auto}
+.choices{display:flex;flex-direction:column;gap:10px;width:min(96vw,640px);margin:6px 0}
+.choices.pics{flex-direction:row}
+.choice{flex:1;font-size:clamp(20px,5.8vw,32px);background:#fff;border-radius:24px;min-height:74px;padding:10px;color:#3a2a66;border:5px solid #fff;
+ box-shadow:0 7px 0 rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;gap:10px;flex-direction:column;position:relative;transition:transform .1s}
+.choices:not(.pics) .choice{flex-direction:row}
+.choice:nth-child(1){background:linear-gradient(180deg,#fff,#ffe6f3)}
+.choice:nth-child(2){background:linear-gradient(180deg,#fff,#e3f4ff)}
+.choice:nth-child(3){background:linear-gradient(180deg,#fff,#e9ffe3)}
+.choice .cpic{width:100%;height:min(24vw,130px);display:flex;align-items:center;justify-content:center}
+.choice .cpic svg{width:100%;height:100%}
+.choice .cemo{font-size:clamp(34px,10vw,56px);line-height:1}
+.choice .clab{font-size:clamp(14px,4vw,22px)}
+.choice.hide .clab{visibility:hidden}
+.choice.right{border-color:#2bd36b;background:#d7ffe5!important;animation:jump .5s}
+.choice.right::before{content:"⭕";position:absolute;top:-18px;right:-8px;font-size:40px;animation:popbig .4s}
+.choice.wrong{border-color:#ff9db0;opacity:.6;animation:shake .4s}
+.choice.dis{pointer-events:none}
+@keyframes jump{0%,100%{transform:none}40%{transform:translateY(-14px) scale(1.06)}}
+@keyframes popbig{from{transform:scale(0)}to{transform:scale(1)}}
+.fact{font-size:clamp(16px,4.4vw,22px);color:#5a3fa0;background:#fff7c2;border-radius:18px;padding:10px 14px;margin-top:6px;display:none;width:min(96vw,640px);text-align:center;line-height:1.4}
+.fact.show{display:block;animation:popin .3s}
+.next{display:none}
+.next.show{display:block;animation:popin .3s}
+svg .bd{fill:var(--b,#5ccf6a)}svg .ac{fill:var(--a,#ffd23f)}svg .hn{fill:#fff6dc}svg .ey{fill:#fff}svg .pu{fill:#222}svg .th{fill:#fff}svg .bl{fill:#ff8fb3;opacity:.7}
+svg.sil .bd,svg.sil .ac,svg.sil .hn,svg.sil .th{fill:#2b2340}svg.sil .ey,svg.sil .pu,svg.sil .bl{display:none}
+/* grids */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(44vw,190px),1fr));gap:10px;width:100%;padding-bottom:20px}
+.card{background:#fff;border-radius:24px;padding:8px 8px 10px;box-shadow:0 7px 0 rgba(0,0,0,.18);text-align:center;color:#3a2a66;border:4px solid #fff;position:relative}
+.card .fpic{height:min(26vw,120px);display:flex;align-items:center;justify-content:center}
+.card .fpic svg{height:100%;width:100%}
+.card .fpic .emo{font-size:clamp(54px,15vw,90px)}
+.card .nm{font-size:clamp(15px,4.2vw,21px);margin-top:2px}
+.card .st{font-size:clamp(12px,3.3vw,15px);color:#7a62a8;margin-top:3px;line-height:1.3}
+.card .sp{font-size:clamp(12px,3.3vw,15px);color:#e0245e;margin-top:3px}
+.emo{display:inline-block;line-height:1}
+.badge{position:absolute;font-size:.45em;right:-.1em;bottom:0}
+.emowrap{position:relative;display:inline-block}
+/* VS */
+#vs{background:radial-gradient(circle,#fff46b 0%,#ff8a00 35%,#e0245e 70%,#5b1aa8 100%);justify-content:center}
+#vs .side{position:absolute;top:22%;width:46%;height:42%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#vs .side .fpic{width:100%;height:80%;display:flex;align-items:center;justify-content:center}
+#vs .side .fpic svg{width:100%;height:100%}
+#vs .side .fpic .emo{font-size:clamp(90px,26vw,180px)}
+#vs .side .nm{color:#fff;font-size:clamp(18px,5vw,30px);text-shadow:0 3px 0 #000a;background:#0004;border-radius:16px;padding:4px 12px}
+#vs .left{left:0;animation:slideL .6s cubic-bezier(.2,1.4,.5,1) both}
+#vs .right{right:0;animation:slideR .6s cubic-bezier(.2,1.4,.5,1) both .25s}
+@keyframes slideL{from{transform:translateX(-120%)}to{transform:none}}
+@keyframes slideR{from{transform:translateX(120%)}to{transform:none}}
+#vs .vsword{position:absolute;top:40%;font-size:clamp(90px,26vw,170px);color:#fff;font-style:italic;text-shadow:0 0 0 #000,6px 6px 0 #e0245e,12px 12px 0 #5b1aa8;animation:vsin .5s cubic-bezier(.2,1.8,.4,1) both .75s;z-index:3}
+@keyframes vsin{from{transform:scale(6) rotate(-30deg);opacity:0}to{transform:scale(1) rotate(-8deg);opacity:1}}
+#vs .lines{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.25) 0 6deg,transparent 6deg 18deg);animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#vs .fight{position:absolute;bottom:12%;font-size:clamp(28px,8vw,48px);color:#fff;text-shadow:0 4px 0 #000a;animation:popin .4s both 1.4s}
+/* battle */
+#battle{padding-top:max(6px,env(safe-area-inset-top))}
+.arena{position:relative;width:100%;height:min(46vh,360px);flex-shrink:0;border-radius:26px;overflow:hidden;border:4px solid #fff;box-shadow:0 8px 0 rgba(0,0,0,.15);background:linear-gradient(180deg,#5fcfff 0%,#c9f3ff 64%,#8ee07a 64%,#4fb84e 100%)}
+.sun{position:absolute;left:44%;top:20%;font-size:48px;animation:spin 20s linear infinite}
+.cloud{position:absolute;margin-top:30px;font-size:44px;opacity:.9;animation:drift 22s linear infinite}
+@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(110vw)}}
+.volcano{position:absolute;left:38%;top:42%;font-size:52px;opacity:.9}
+.fighter{position:absolute;bottom:6%;width:44%;height:66%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.fighter.me{left:1%}.fighter.op{right:1%}
+.fighter .body{width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;animation:idle 1.6s ease-in-out infinite;transform-origin:bottom center}
+.fighter .body svg{width:100%;height:100%}
+.fighter .body .emo{font-size:clamp(80px,22vw,150px)}
+.fighter.op .body .flip,.fighter.me .body .flipme{transform:scaleX(-1)}
+@keyframes idle{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.95) translateY(2px)}}
+.hpbox{position:absolute;top:2%;width:47%;background:rgba(255,255,255,.88);border-radius:16px;padding:4px 8px;box-shadow:0 4px 0 rgba(0,0,0,.15);z-index:2}
+.hpbox.me{left:1.5%}.hpbox.op{right:1.5%}
+.hpbox .nm{font-size:clamp(13px,3.6vw,19px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hpbar{height:18px;background:#e7def5;border-radius:10px;overflow:hidden;border:2px solid #fff;margin-top:2px}
+.hpfill{height:100%;width:100%;border-radius:8px;background:linear-gradient(90deg,#3ce07a,#a6ff5a);transition:width .6s ease}
+.hpfill.mid{background:linear-gradient(90deg,#ffc400,#ffe75a)}.hpfill.low{background:linear-gradient(90deg,#ff5b7f,#ff9a9a)}
+.msg{font-size:clamp(17px,4.8vw,26px);color:#fff;background:rgba(60,30,110,.7);border-radius:20px;padding:6px 14px;margin:4px 0;text-align:center;min-height:42px;width:min(96vw,640px)}
+.battleq{width:100%;display:flex;flex-direction:column;align-items:center;flex:1}
+#battle .qcard{padding:8px 10px;margin:2px 0}
+#battle .qtext{font-size:clamp(18px,5.2vw,30px)}
+#battle .qpic{height:min(22vw,110px)}
+#battle .choice{min-height:60px;font-size:clamp(17px,5vw,28px)}
+#battle .choice .cpic{height:min(18vw,96px)}
+#battle .choices{gap:8px}
+.hit{animation:hitme .5s}
+@keyframes hitme{0%,100%{transform:none;filter:none}20%{transform:translateX(-14px) rotate(-6deg);filter:brightness(2.4) saturate(0)}40%{transform:translateX(14px) rotate(6deg)}60%{transform:translateX(-10px);filter:brightness(2) saturate(0)}80%{transform:translateX(8px)}}
+.lunge-r{animation:lungeR .55s}.lunge-l{animation:lungeL .55s}
+@keyframes lungeR{0%,100%{transform:none}35%{transform:translateX(-20px) scale(.95)}65%{transform:translateX(70%) scale(1.15)}}
+@keyframes lungeL{0%,100%{transform:none}35%{transform:translateX(20px) scale(.95)}65%{transform:translateX(-70%) scale(1.15)}}
+.ko{animation:ko 1.2s forwards}
+@keyframes ko{0%{transform:none}30%{transform:rotate(-15deg) translateY(-30px)}100%{transform:rotate(90deg) translateY(10px) scale(.7);opacity:.35}}
+.dmg{position:absolute;font-size:clamp(36px,10vw,64px);color:#fff;text-shadow:0 0 6px #ff2a6d,0 4px 0 #e0245e;z-index:20;animation:dmgup 1.1s forwards;pointer-events:none}
+@keyframes dmgup{0%{transform:scale(.2);opacity:0}20%{transform:scale(1.4);opacity:1}100%{transform:translateY(-80px) scale(1);opacity:0}}
+.banner{position:fixed;left:0;right:0;top:30%;z-index:50;text-align:center;pointer-events:none;animation:banner 1.5s forwards}
+.banner .in{display:inline-block;background:linear-gradient(90deg,#ff3d8b,#ffb800,#3ddcff);color:#fff;padding:12px 26px;border-radius:24px;border:5px solid #fff;
+ font-size:clamp(24px,7.5vw,48px);text-shadow:0 3px 0 rgba(0,0,0,.35);box-shadow:0 0 40px #fff8;transform:rotate(-4deg)}
+.banner .small{display:block;font-size:.5em}
+@keyframes banner{0%{transform:translateX(-110%) skewX(-20deg)}15%{transform:translateX(4%) skewX(0)}22%,78%{transform:none}100%{transform:translateX(120%) skewX(20deg);opacity:0}}
+.proj{position:fixed;z-index:40;font-size:clamp(50px,14vw,90px);pointer-events:none;transition:left .45s cubic-bezier(.5,0,.8,.6),top .45s ease-in,transform .45s}
+.flash{position:fixed;inset:0;background:#fff;z-index:60;pointer-events:none;animation:flash .45s forwards}
+.flash.gold{background:radial-gradient(circle,#fff 0%,#fff59a 40%,#ffb80000 80%)}
+@keyframes flash{from{opacity:.95}to{opacity:0}}
+.shake{animation:scrshake .5s}
+@keyframes scrshake{0%,100%{transform:none}10%{transform:translate(-12px,6px)}20%{transform:translate(12px,-8px)}30%{transform:translate(-10px,-4px)}40%{transform:translate(10px,8px)}50%{transform:translate(-8px,4px)}60%{transform:translate(8px,-6px)}70%{transform:translate(-6px,4px)}80%{transform:translate(4px,-2px)}}
+.softshake{animation:soft .5s}
+@keyframes soft{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.conf{position:fixed;z-index:70;pointer-events:none;width:12px;height:16px;border-radius:3px;animation:conf var(--t,1.8s) cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes conf{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.spark{position:fixed;z-index:71;pointer-events:none;font-size:28px;animation:spark .9s ease-out forwards}
+@keyframes spark{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.3) rotate(180deg);opacity:0}}
+.floaters{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.floaters span{position:absolute;bottom:-60px;font-size:30px;animation:floatup linear infinite;opacity:.8}
+@keyframes floatup{to{transform:translateY(-120vh) rotate(360deg)}}
+.screen>*{position:relative;z-index:1}
+#result .bigemo{font-size:clamp(100px,30vw,180px);animation:bob 1s infinite}
+.stars{font-size:clamp(30px,9vw,52px);letter-spacing:2px;margin:6px 0}
+.roarbtn{position:absolute;right:10px;bottom:10px}
+.speaknow{font-size:22px;width:50px;height:50px;border-radius:16px;background:#ffe36b;box-shadow:0 4px 0 #c79a00;vertical-align:middle}
+#title .diffrow .chip{padding:10px 12px}
+.parentnote{font-size:12px;color:#fff;opacity:.92;text-align:center;max-width:520px;line-height:1.5;margin:4px 8px;font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.fact .fhead{font-size:clamp(20px,5.6vw,30px)}.fact .fhead.ok{color:#11a856}.fact .fhead.ng{color:#e0679a}
+.fact .fans{font-size:clamp(16px,4.4vw,22px);margin:2px 0}.fact .fx{text-align:left;color:#4a3590}
+.fact details.more{margin-top:6px;text-align:left;font-size:14px;font-weight:600;color:#6b5a90;background:#fff;border-radius:12px;padding:6px 10px}
+.fact details.more summary{cursor:pointer;font-weight:800;color:#7b3dff}
+.fact .speaknow.small{width:42px;height:40px;font-size:18px;margin-top:6px}
+#battle .fact{margin:4px 0}#battle .next{min-height:64px;margin:4px 0}
+svg .ns{fill:#b9803f}svg .wv{fill:#4fc3ff;opacity:.55}svg.sil .ns{fill:#2b2340}svg.sil .wv{display:none}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(30vw,165px),1fr))!important;gap:8px!important}
+.card .fpic{height:min(22vw,110px)!important}
+.card .st,.card .sp{font-size:clamp(11px,2.9vw,14px)!important}
+.card .nm{font-size:clamp(13px,3.6vw,19px)!important;line-height:1.2}
+.card .tag{display:inline-block;font-size:11px;background:#e3f4ff;color:#1e7bff;border-radius:8px;padding:1px 6px;margin-top:2px}
+.ghead{grid-column:1/-1;color:#fff;font-size:clamp(18px,5vw,26px);text-shadow:0 2px 0 rgba(0,0,0,.25);background:rgba(255,255,255,.18);border-radius:16px;padding:6px 12px;margin-top:8px;scroll-margin-top:10px}
+.jumprow .jump{font-family:inherit;font-weight:900;font-size:clamp(13px,3.6vw,17px);padding:8px 12px;border-radius:16px;background:rgba(255,255,255,.85);color:#5b3ca8;min-height:44px;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.dmg.big{font-size:clamp(60px,18vw,110px)}
+.ring{position:absolute;border:8px solid #fff;border-radius:50%;width:40px;height:40px;z-index:25;pointer-events:none;box-shadow:0 0 20px #fff;animation:ring .45s ease-out forwards}
+@keyframes ring{from{transform:translate(-50%,-50%) scale(.3);opacity:1}to{transform:translate(-50%,-50%) scale(5);opacity:0}}
+.hitstop,.hitstop *{animation-play-state:paused!important}
+#battle .arena{transition:transform .6s ease,filter .6s}
+#battle.slowmo .arena{transform:scale(1.07);filter:saturate(1.6) contrast(1.15)}
+#battle.slowmo::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,transparent 35%,rgba(30,0,60,.6));pointer-events:none;z-index:4}
+#battle.koing .arena{overflow:visible}
+#battle.koing .battleq,#battle.koing .msg{opacity:.35;transition:opacity .4s}
+.bigshake{animation:bigshake .95s}
+@keyframes bigshake{0%,100%{transform:none}8%{transform:translate(-26px,14px) rotate(-1.5deg)}16%{transform:translate(24px,-18px) rotate(1.5deg)}24%{transform:translate(-22px,-10px)}32%{transform:translate(20px,16px) rotate(-1deg)}40%{transform:translate(-16px,8px)}50%{transform:translate(14px,-10px)}60%{transform:translate(-10px,6px)}70%{transform:translate(8px,-4px)}85%{transform:translate(-4px,2px)}}
+.kotext{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:12vh;background:radial-gradient(circle,rgba(255,255,255,0) 30%,rgba(60,0,90,.5) 100%);cursor:pointer}
+.kotext .ko1{font-size:clamp(90px,28vw,210px);font-style:italic;color:#fff23a;-webkit-text-stroke:5px #e0245e;text-shadow:0 0 30px #fff,10px 10px 0 #7b3dff;animation:koslam .6s cubic-bezier(.2,1.8,.4,1) both .1s;line-height:1}
+.kotext .ko2{font-size:clamp(40px,12vw,80px);color:#fff;text-shadow:0 5px 0 #e0245e,0 0 24px #fff;animation:koslam .55s cubic-bezier(.2,1.8,.4,1) both .5s}
+.kotext .kobox{display:flex;flex-direction:column;align-items:center;transition:transform .5s cubic-bezier(.3,1.5,.5,1)}.kotext.rise .kobox{transform:translateY(-9vh) scale(.62)}
+.kotext .skip{position:absolute;bottom:7%;color:#fff;font-size:18px;opacity:.9;text-shadow:0 2px 0 #0006;animation:popin .4s both 1.2s}
+@keyframes koslam{0%{transform:scale(7) rotate(-25deg);opacity:0}55%{transform:scale(.85) rotate(-6deg);opacity:1}75%{transform:scale(1.08) rotate(-6deg)}100%{transform:scale(1) rotate(-6deg)}}
+.fighter.dizzy .body{animation:dizzy .22s linear infinite!important}
+@keyframes dizzy{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.fighter.flyaway{animation:flyaway 1.5s cubic-bezier(.4,.1,.7,1) forwards;z-index:30}
+@keyframes flyaway{0%{transform:none}12%{transform:translate(12px,-14px) rotate(25deg)}100%{transform:translate(65vw,-95vh) rotate(1440deg) scale(.2)}}
+.piyo{position:absolute;font-size:clamp(22px,6vw,34px);color:#fff;text-shadow:0 2px 0 #7b3dff,0 0 8px #7b3dff;z-index:31;animation:piyo 1.2s ease-out forwards;pointer-events:none}
+@keyframes piyo{0%{transform:scale(0)}20%{transform:scale(1.2)}100%{transform:translateY(-40px);opacity:0}}
+.crown{position:absolute;left:50%;top:22%;font-size:clamp(44px,13vw,80px);animation:crown .6s cubic-bezier(.2,1.8,.4,1) both;z-index:6;filter:drop-shadow(0 0 10px #fff59a)}
+@keyframes crown{from{transform:translate(-50%,-90px) scale(0) rotate(-40deg)}to{transform:translate(-50%,0) scale(1) rotate(-8deg)}}
+.fighter.victory .body{animation:vjump .5s ease-in-out infinite!important}
+@keyframes vjump{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-34px) scale(1.1) rotate(-5deg)}}
+#vsR .flip{transform:scaleX(-1)}#vsL .flipme{transform:scaleX(-1)}
+</style>
+</head>
+<body>
+<div id="app">
+<!-- TITLE -->
+<section id="title" class="screen active">
+  <div class="floaters" id="floatT"></div>
+  <h1 class="title">きょうりゅう<br>だいぼうけん！</h1>
+  <div class="hero-row" id="heroRow"></div>
+  <div class="sub">むずかしさ を えらんでね</div>
+  <div class="row diffrow"></div>
+  <button class="big b-orange" id="btnQuiz">🧠 きょうりゅう クイズ</button>
+  <button class="big b-red" id="btnBattle">⚔️ きょうりゅう バトル</button>
+  <div class="row">
+    <button class="toggle" id="tgSound">🔊 おと：オン</button>
+    <button class="toggle" id="tgSpeech">🗣️ よみあげ：オン</button>
+    <button class="toggle" id="btnRoar">🦖 ガオー！</button>
+    <button class="toggle" id="btnSoundTest">🔊 おとテスト</button>
+  </div>
+  <div class="parentnote" id="soundStatus"></div>
+  <div class="parentnote">おうちのかたへ：iPhone・iPadで音が出ないときは、本体の消音（マナーモード）スイッチと音量をご確認ください。よみあげには日本語の音声が必要です。</div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz" class="screen">
+  <div class="topbar"><button class="home" data-home>🏠</button><div class="pill" id="qProg">1/10</div><div class="pill" id="qScore">⭐ 0</div></div>
+  <div class="qcard"><div class="qtext" id="qText"></div><div class="qnote" id="qNote"></div><div class="qpic" id="qPic"></div></div>
+  <div class="choices" id="qChoices"></div>
+  <div class="fact" id="qFact"></div>
+  <button class="big b-blue next" id="qNext">つぎへ ▶</button>
+</section>
+
+<!-- QUIZ END -->
+<section id="quizEnd" class="screen">
+  <div class="floaters" id="floatQ"></div>
+  <h1 class="title" style="margin-top:20px">クイズ おしまい！</h1>
+  <div class="hero-row" id="qeHero"></div>
+  <div class="sub" id="qeText"></div>
+  <div class="stars" id="qeStars"></div>
+  <button class="big b-green" id="qeAgain">🔁 もういっかい！</button>
+  <button class="big b-red" id="qeBattle">⚔️ バトル する！</button>
+  <button class="big b-gray" data-home>🏠 はじめに もどる</button>
+</section>
+
+<!-- PICK OPPONENT -->
+<section id="pickOp" class="screen">
+  <div class="topbar"><button class="home" data-home>🏠</button><div class="pill">ステップ 1</div><div style="width:56px"></div></div>
+  <div class="sub" style="font-size:clamp(22px,6vw,34px)">👨‍👩‍👧 パパ・ママ が えらぶ！</div>
+  <div class="sub">あいて の きょうりゅう は だれ？</div>
+  <div class="row diffrow"></div>
+  <button class="big b-purple" id="opRandom" style="min-height:60px">🎲 おまかせ</button>
+  <div class="row jumprow" id="opJump"></div>
+  <div class="grid" id="opGrid"></div>
+</section>
+
+<!-- PICK ME -->
+<section id="pickMe" class="screen">
+  <div class="topbar"><button class="home" id="backOp">◀</button><div class="pill">ステップ 2</div><div style="width:56px"></div></div>
+  <div class="sub" style="font-size:clamp(24px,7vw,38px)">✨ きみ は だれ に なる？ ✨</div>
+  <div class="sub" id="meVsInfo"></div>
+  <div class="row jumprow" id="meJump"></div>
+  <div class="grid" id="meGrid"></div>
+</section>
+
+<!-- VS -->
+<section id="vs" class="screen">
+  <div class="lines"></div>
+  <div class="side left"><div class="fpic" id="vsL"></div><div class="nm" id="vsLn"></div></div>
+  <div class="side right"><div class="fpic" id="vsR"></div><div class="nm" id="vsRn"></div></div>
+  <div class="vsword">VS</div>
+  <div class="fight">バトル スタート！</div>
+</section>
+
+<!-- BATTLE -->
+<section id="battle" class="screen">
+  <div class="arena" id="arena">
+    <div class="sun">☀️</div><div class="cloud" style="top:6%">☁️</div><div class="cloud" style="top:20%;animation-delay:-11s">☁️</div>
+    <div class="volcano">🌋</div>
+    <div class="hpbox me"><div class="nm" id="bMeName"></div><div class="hpbar"><div class="hpfill" id="bMeHp"></div></div></div>
+    <div class="hpbox op"><div class="nm" id="bOpName"></div><div class="hpbar"><div class="hpfill" id="bOpHp"></div></div></div>
+    <div class="fighter me" id="fMe"><div class="body" id="fMeBody"></div></div>
+    <div class="fighter op" id="fOp"><div class="body" id="fOpBody"></div></div>
+  </div>
+  <div class="msg" id="bMsg"></div>
+  <div class="battleq">
+    <div class="qcard"><div class="qtext" id="bqText"></div><div class="qnote" id="bqNote"></div><div class="qpic" id="bqPic"></div></div>
+    <div class="choices" id="bqChoices"></div>
+    <div class="fact" id="bFact"></div>
+    <button class="big b-blue next" id="bNext">つぎ の もんだい ▶</button>
+  </div>
+  <button class="home" data-home style="position:absolute;left:8px;bottom:8px;z-index:5;font-size:20px;width:46px;height:44px">🏠</button>
+</section>
+
+<!-- RESULT -->
+<section id="result" class="screen">
+  <div class="floaters" id="floatR"></div>
+  <h1 class="title" id="rTitle" style="margin-top:16px"></h1>
+  <div class="bigemo" id="rPic" style="width:min(60vw,300px);height:min(45vw,220px);display:flex;justify-content:center;align-items:center"></div>
+  <div class="sub" id="rText"></div>
+  <button class="big b-green" id="rAgain">🔁 もういっかい！</button>
+  <button class="big b-purple" id="rNew">🦕 ほか の なかま で</button>
+  <button class="big b-gray" data-home>🏠 はじめに もどる</button>
+</section>
+</div>
+<script>
+"use strict";
+/* ===================== えのぐ (SVG drawings, facing right) ===================== */
+function eye(x,y,r){r=r||5;return `<circle class="ey" cx="${x}" cy="${y}" r="${r}"/><circle class="pu" cx="${x+1.5}" cy="${y}" r="${r*0.55}"/><circle class="ey" cx="${x+2.5}" cy="${y-1.8}" r="${r*0.22}"/>`;}
+const DRAW={
+ trex:`<polygon class="bd" points="6,62 70,58 78,92"/>
+  <path class="bd" d="M84 96 L78 136 L100 136 L104 98 Z"/><path class="bd" d="M104 96 L112 136 L132 136 L122 94 Z"/>
+  <ellipse class="bd" cx="96" cy="78" rx="40" ry="28"/>
+  <path class="bd" d="M108 62 Q122 44 136 46 L140 76 L118 84 Z"/>
+  <path class="bd" d="M124 46 Q128 22 156 24 L182 30 Q192 36 188 48 L164 54 L184 58 Q186 68 166 70 L136 72 Q124 66 124 46 Z"/>
+  <polygon class="th" points="164,54 168,60 172,55 176,61 180,56 182,58 166,58"/>
+  <path class="bd" d="M128 78 L144 86 L141 91 L126 84 Z"/>
+  <ellipse class="bl" cx="160" cy="46" rx="6" ry="3.5"/>${eye(156,36,5.5)}`,
+ trike:`<polygon class="bd" points="8,76 56,64 58,92"/>
+  <rect class="bd" x="54" y="88" width="16" height="44" rx="6"/><rect class="bd" x="76" y="90" width="16" height="42" rx="6"/>
+  <rect class="bd" x="104" y="90" width="16" height="42" rx="6"/><rect class="bd" x="122" y="88" width="16" height="44" rx="6"/>
+  <ellipse class="bd" cx="94" cy="80" rx="48" ry="30"/>
+  <circle class="ac" cx="138" cy="62" r="32"/>
+  <circle class="bd" cx="138" cy="62" r="25" opacity=".35"/>
+  <path class="bd" d="M130 70 Q146 54 170 66 L192 84 Q178 96 152 94 Q134 90 130 70 Z"/>
+  <polygon class="hn" points="146,58 156,56 184,22"/><polygon class="hn" points="160,62 168,62 196,36"/>
+  <polygon class="hn" points="176,74 184,76 190,60"/>
+  <ellipse class="bl" cx="164" cy="80" rx="6" ry="3.5"/>${eye(158,70,5)}`,
+ stego:`<polygon class="ac" points="44,68 52,34 66,62"/><polygon class="ac" points="60,58 72,18 88,54"/><polygon class="ac" points="82,54 96,12 110,54"/>
+  <polygon class="ac" points="104,56 118,22 128,62"/><polygon class="ac" points="122,66 134,40 140,72"/>
+  <polygon class="bd" points="6,84 52,70 54,96"/>
+  <polygon class="hn" points="12,82 2,62 20,80"/><polygon class="hn" points="22,80 18,58 30,78"/>
+  <rect class="bd" x="52" y="92" width="16" height="40" rx="6"/><rect class="bd" x="72" y="94" width="16" height="38" rx="6"/>
+  <rect class="bd" x="108" y="96" width="14" height="36" rx="6"/><rect class="bd" x="124" y="94" width="14" height="38" rx="6"/>
+  <ellipse class="bd" cx="92" cy="82" rx="50" ry="27"/>
+  <path class="bd" d="M128 82 L156 92 L154 104 L128 100 Z"/>
+  <ellipse class="bd" cx="164" cy="100" rx="18" ry="10"/>${eye(168,96,4)}`,
+ brachio:`<polygon class="bd" points="4,108 46,96 50,116"/>
+  <rect class="bd" x="40" y="104" width="16" height="38" rx="6"/><rect class="bd" x="58" y="106" width="16" height="36" rx="6"/>
+  <rect class="bd" x="96" y="98" width="16" height="44" rx="6"/><rect class="bd" x="114" y="96" width="16" height="46" rx="6"/>
+  <ellipse class="bd" cx="82" cy="100" rx="46" ry="24"/>
+  <path class="bd" d="M100 92 Q124 52 140 16 L156 22 Q138 64 126 104 Z"/>
+  <ellipse class="bd" cx="158" cy="18" rx="18" ry="11"/>
+  <ellipse class="ac" cx="150" cy="8" rx="7" ry="5"/>
+  <ellipse class="bl" cx="166" cy="24" rx="5" ry="3"/>${eye(160,14,4)}`,
+ ptera:`<polygon class="bd" points="100,64 4,44 30,70 60,82"/><polygon class="bd" points="100,64 196,44 170,70 140,82"/>
+  <polygon class="ac" points="100,64 30,52 46,68"/><polygon class="ac" points="100,64 170,52 154,68"/>
+  <ellipse class="bd" cx="100" cy="72" rx="12" ry="20"/>
+  <polygon class="bd" points="96,52 64,30 100,46"/>
+  <ellipse class="bd" cx="104" cy="50" rx="11" ry="9"/>
+  <polygon class="bd" points="108,46 150,56 108,58"/>
+  <path class="bd" d="M94 90 L88 104 M106 90 L112 104" stroke="var(--b)" stroke-width="5"/>${eye(106,48,3.5)}`,
+ spino:`<path class="ac" d="M52 70 Q66 26 88 10 Q112 20 130 66 Z"/>
+  <path class="ac" d="M66 66 L84 18 M88 66 L92 14 M110 66 L104 24" stroke="#0002" stroke-width="3"/>
+  <polygon class="bd" points="2,82 60,66 62,94"/>
+  <path class="bd" d="M86 96 L82 136 L102 136 L104 98 Z"/><path class="bd" d="M104 96 L112 136 L130 136 L120 94 Z"/>
+  <ellipse class="bd" cx="96" cy="80" rx="40" ry="24"/>
+  <path class="bd" d="M120 72 L142 54 L194 60 L196 68 L150 72 L136 86 Z"/>
+  <polygon class="th" points="160,70 163,74 166,70 169,74 172,70"/>
+  <path class="bd" d="M126 86 L142 94 L139 99 L124 92 Z"/>${eye(150,59,4.5)}`,
+ ankylo:`<polygon class="bd" points="22,94 56,86 56,102"/>
+  <ellipse class="ac" cx="18" cy="94" rx="16" ry="12"/>
+  <rect class="bd" x="56" y="98" width="18" height="32" rx="7"/><rect class="bd" x="80" y="100" width="18" height="30" rx="7"/>
+  <rect class="bd" x="112" y="100" width="18" height="30" rx="7"/><rect class="bd" x="134" y="98" width="18" height="32" rx="7"/>
+  <ellipse class="bd" cx="100" cy="92" rx="58" ry="26"/>
+  <circle class="ac" cx="64" cy="76" r="8"/><circle class="ac" cx="84" cy="70" r="8"/><circle class="ac" cx="104" cy="68" r="8"/><circle class="ac" cx="124" cy="70" r="8"/><circle class="ac" cx="142" cy="78" r="7"/>
+  <circle class="ac" cx="74" cy="90" r="6"/><circle class="ac" cx="96" cy="86" r="6"/><circle class="ac" cx="118" cy="88" r="6"/>
+  <polygon class="hn" points="46,80 40,66 54,78"/><polygon class="hn" points="150,82 158,68 160,84"/>
+  <ellipse class="bd" cx="168" cy="96" rx="22" ry="14"/>
+  <polygon class="hn" points="168,84 176,74 180,88"/>
+  <ellipse class="bl" cx="180" cy="102" rx="5" ry="3"/>${eye(174,92,4.5)}`,
+ pachy:`<polygon class="bd" points="6,72 70,72 70,94"/>
+  <path class="bd" d="M86 100 L82 138 L100 138 L102 100 Z"/><path class="bd" d="M102 98 L110 138 L126 138 L118 96 Z"/>
+  <ellipse class="bd" cx="96" cy="86" rx="34" ry="24"/>
+  <path class="bd" d="M112 74 Q124 56 138 56 L142 80 L120 92 Z"/>
+  <path class="bd" d="M130 54 Q140 70 168 66 Q178 62 174 54 Q166 46 150 50 Z"/>
+  <circle class="ac" cx="146" cy="44" r="20"/>
+  <circle class="hn" cx="132" cy="40" r="3"/><circle class="hn" cx="136" cy="30" r="3"/><circle class="hn" cx="128" cy="50" r="3"/>
+  <path class="bd" d="M120 90 L134 98 L131 103 L118 96 Z"/>
+  <ellipse class="bl" cx="162" cy="62" rx="5" ry="3"/>${eye(158,54,4.5)}`,
+ raptor:`<polygon class="bd" points="4,58 74,74 72,86"/>
+  <polygon class="ac" points="4,58 14,50 18,64"/><polygon class="ac" points="14,60 22,52 26,66"/>
+  <path class="bd" d="M86 86 L80 112 L90 136 L100 136 L94 112 L100 88 Z"/>
+  <path class="bd" d="M104 86 L104 112 L116 136 L126 136 L114 112 L114 86 Z"/>
+  <path class="hn" d="M112 130 Q104 120 112 116 Q110 124 116 128 Z"/>
+  <ellipse class="bd" cx="98" cy="80" rx="30" ry="16"/>
+  <path class="bd" d="M118 72 Q132 56 140 46 L150 52 Q140 66 128 82 Z"/>
+  <path class="bd" d="M136 46 Q142 36 162 38 L184 46 Q182 54 164 56 L144 56 Z"/>
+  <polygon class="th" points="166,54 168,58 171,54 174,57 177,53"/>
+  <path class="bd" d="M120 84 L136 96 L132 100 L118 90 Z"/>
+  <polygon class="ac" points="120,84 132,104 124,104"/><polygon class="ac" points="126,88 140,104 132,106"/>
+  ${eye(152,44,4)}`,
+ para:`<polygon class="bd" points="4,80 60,74 62,98"/>
+  <path class="bd" d="M80 100 L76 136 L94 136 L98 102 Z"/><path class="bd" d="M98 100 L106 136 L122 136 L114 98 Z"/>
+  <ellipse class="bd" cx="92" cy="86" rx="40" ry="24"/>
+  <path class="bd" d="M114 76 Q128 58 140 50 L150 60 Q138 74 128 94 Z"/>
+  <path class="ac" d="M140 44 L94 18 Q88 16 90 24 L144 56 Z"/>
+  <path class="bd" d="M136 46 Q150 40 172 50 Q186 58 178 66 Q162 68 146 62 Z"/>
+  <path class="bd" d="M120 92 L136 100 L133 105 L118 98 Z"/>
+  <ellipse class="bl" cx="162" cy="60" rx="5" ry="3"/>${eye(154,50,4.5)}`
+};
+function svgPic(key,opt){opt=opt||{};const f=FIGHTERS[key]||{};const b=opt.sil?'':`style="--b:${f.col||'#5ccf6a'};--a:${f.acc||'#ffd23f'}"`;
+ return `<svg viewBox="0 0 200 145" preserveAspectRatio="xMidYMax meet" class="${opt.sil?'sil ':''}${opt.cls||''}" ${b} aria-hidden="true">${DRAW[key]}</svg>`;}
+
+/* ===================== なかまたち (fighters) ===================== */
+const FIGHTERS={
+ trex:{name:'ティラノサウルス',dino:1,col:'#3fbf6a',acc:'#ffcf3a',str:'かむ ちから が すごい！ きょうりゅう の おうさま',sp:'ガオガオ キング バイト',fx:'💥'},
+ trike:{name:'トリケラトプス',dino:1,col:'#3aa6ff',acc:'#ffb13a',str:'3ぼん の つの と おおきな フリル で まもる！',sp:'トリプル ホーン アタック',fx:'🔱'},
+ stego:{name:'ステゴサウルス',dino:1,col:'#ff8a3d',acc:'#ffe14d',str:'せなか の いた と トゲトゲ しっぽ！',sp:'トゲトゲ しっぽ スイング',fx:'🌀'},
+ brachio:{name:'ブラキオサウルス',dino:1,col:'#a77bff',acc:'#ffd1f0',str:'くび が ながーい！ からだ が とっても おおきい',sp:'ながーい くび ドッカーン',fx:'🌟'},
+ ptera:{name:'プテラノドン',dino:1,col:'#ff6fa8',acc:'#ffe680',str:'そら を とぶ よ！（よくりゅう の なかま）',sp:'スカイ ダイブ',fx:'🌪️'},
+ spino:{name:'スピノサウルス',dino:1,col:'#1fc7b6',acc:'#ff6f91',str:'せなか に おおきな ほ！ みず が とくい',sp:'セイル スプラッシュ',fx:'🌊'},
+ ankylo:{name:'アンキロサウルス',dino:1,col:'#c9973d',acc:'#ffe08a',str:'かたい よろい と ハンマー しっぽ！',sp:'ハンマー しっぽ ドドーン',fx:'🔨'},
+ pachy:{name:'パキケファロサウルス',dino:1,col:'#7bd14a',acc:'#ff9fd0',str:'かちかち の いしあたま！',sp:'かちかち ずつき',fx:'💫'},
+ raptor:{name:'ヴェロキラプトル',dino:1,col:'#ff5a5a',acc:'#6fe3ff',str:'すばやい！ あし に おおきな ツメ',sp:'スピード クロー',fx:'⚡'},
+ para:{name:'パラサウロロフス',dino:1,col:'#5a8bff',acc:'#ffcf3a',str:'あたま の つつ で おおきな おと！',sp:'ラッパ サウンド ウェーブ',fx:'🎺'},
+ robot:{name:'ロボット',e:'🤖',str:'てつ の からだ！ ビーム も だせる',sp:'ロケット パンチ',fx:'🚀'},
+ dragon:{name:'ドラゴン',e:'🐉',faceLeft:1,str:'そら を とんで ほのお を はく！',sp:'ほのお ブレス',fx:'🔥'},
+ princess:{name:'プリンセス',e:'👸',str:'やさしくて つよい！ キラキラ の まほう',sp:'ロイヤル ティアラ スター',fx:'👑'},
+ magical:{name:'まほうしょうじょ',e:'🧚‍♀️',faceLeft:1,str:'まほう の ステッキ で へんしん！',sp:'キラキラ まほう ビーム',fx:'🪄'},
+ unicorn:{name:'ユニコーン',e:'🦄',faceLeft:1,str:'にじいろ の つの が ひかる！',sp:'にじいろ レインボー',fx:'🌈'},
+ hero:{name:'ヒーロー',e:'🦸',str:'みんな を まもる！ そら も とべる',sp:'ヒーロー キック',fx:'⭐'},
+ ninja:{name:'にんじゃ',e:'🥷',str:'すばやく かくれる！',sp:'しゅりけん ストーム',fx:'✴️'},
+ lion:{name:'ライオン',e:'🦁',str:'どうぶつ の おうさま！ ガオー！',sp:'ライオン ロアー',fx:'💥'},
+ shark:{name:'サメ',e:'🦈',faceLeft:1,str:'うみ の はやい ハンター！',sp:'ビッグ ウェーブ',fx:'🌊'},
+ cat:{name:'ねこ',e:'🐱',str:'すばしっこい！ かわいい けど つよい',sp:'ねこねこ パンチ',fx:'🐾'}
+};
+/* ---- v3: more drawings ---- */
+const WAVES='<path class="wv" d="M0 118 Q25 108 50 118 T100 118 T150 118 T200 118 L200 145 L0 145 Z"/>';
+Object.assign(DRAW,{
+ allo:`<polygon class="bd" points="4,64 66,60 72,90"/>
+  <path class="bd" d="M84 94 L78 136 L98 136 L102 96 Z"/><path class="bd" d="M102 94 L110 136 L128 136 L120 92 Z"/>
+  <ellipse class="bd" cx="96" cy="78" rx="36" ry="22"/>
+  <path class="ac" opacity=".55" d="M78 58 L84 72 L90 58 Z M94 56 L100 70 L106 56 Z M62 64 L68 74 L72 62 Z"/>
+  <path class="bd" d="M110 64 Q122 50 134 50 L140 76 L118 84 Z"/>
+  <path class="bd" d="M126 48 Q130 34 150 34 L184 42 Q192 50 186 56 L152 62 Q128 62 126 48 Z"/>
+  <polygon class="ac" points="142,38 148,25 155,37"/>
+  <polygon class="th" points="156,60 159,65 162,60 165,65 168,59 171,64 174,58"/>
+  <path class="bd" d="M122 82 L142 96 L138 101 L119 88 Z"/>
+  <polygon class="hn" points="140,96 149,102 141,103"/><polygon class="hn" points="137,99 143,108 135,105"/><polygon class="hn" points="134,100 136,109 130,104"/>
+  ${eye(152,42,4.5)}`,
+ carno:`<polygon class="bd" points="4,70 64,64 68,92"/>
+  <path class="bd" d="M84 98 L80 136 L98 136 L100 98 Z"/><path class="bd" d="M100 96 L108 136 L126 136 L116 94 Z"/>
+  <ellipse class="bd" cx="94" cy="82" rx="34" ry="22"/>
+  <circle class="ac" cx="78" cy="72" r="3.5"/><circle class="ac" cx="90" cy="67" r="3.5"/><circle class="ac" cx="102" cy="70" r="3.5"/><circle class="ac" cx="86" cy="82" r="3.5"/><circle class="ac" cx="70" cy="80" r="3"/>
+  <path class="bd" d="M108 70 Q118 54 130 52 L136 80 L116 88 Z"/>
+  <path class="bd" d="M126 48 Q128 36 146 36 L168 42 Q176 52 170 62 L140 66 Q126 62 126 48 Z"/>
+  <polygon class="hn" points="132,42 120,20 144,36"/><polygon class="hn" points="146,38 148,16 157,37"/>
+  <polygon class="th" points="148,62 151,66 154,62 157,66 160,61"/>
+  <ellipse class="bd" cx="124" cy="92" rx="6" ry="3"/>
+  ${eye(152,46,4.5)}`,
+ giga:`<polygon class="bd" points="2,60 64,56 74,92"/>
+  <path class="bd" d="M80 98 L74 138 L96 138 L100 98 Z"/><path class="bd" d="M100 96 L108 138 L130 138 L120 94 Z"/>
+  <ellipse class="bd" cx="94" cy="78" rx="42" ry="28"/>
+  <ellipse class="ac" opacity=".45" cx="92" cy="90" rx="32" ry="12"/>
+  <path class="bd" d="M112 60 Q124 42 136 42 L142 74 L118 86 Z"/>
+  <path class="bd" d="M124 40 Q128 24 154 24 L192 34 Q198 44 192 50 L160 54 L188 58 Q188 66 166 68 L134 70 Q122 60 124 40 Z"/>
+  <polygon class="ac" points="150,27 156,19 162,27 168,21 174,29"/>
+  <polygon class="th" points="162,54 165,58 168,54 171,58 174,54 177,58 180,54 182,56 164,56"/>
+  <path class="bd" d="M126 82 L146 92 L142 98 L124 88 Z"/><polygon class="hn" points="145,92 153,98 144,99"/><polygon class="hn" points="142,95 147,104 139,100"/>
+  ${eye(154,34,5)}`,
+ dilo:`<polygon class="bd" points="4,62 66,68 70,86"/>
+  <path class="bd" d="M86 92 L82 136 L98 136 L100 94 Z"/><path class="bd" d="M100 92 L108 136 L124 136 L114 90 Z"/>
+  <ellipse class="bd" cx="94" cy="80" rx="30" ry="18"/>
+  <path class="bd" d="M110 70 Q124 54 136 48 L144 58 Q132 70 122 86 Z"/>
+  <path class="ac" d="M132 44 Q140 10 162 38 Z"/><path class="ac" d="M142 44 Q156 14 176 42 Z" opacity=".85"/>
+  <path class="bd" d="M132 46 Q140 36 158 38 L188 46 Q188 54 172 56 L144 58 Q132 56 132 46 Z"/>
+  <polygon class="th" points="164,55 166,59 169,55 172,59 175,55"/>
+  <path class="bd" d="M118 84 L132 96 L128 100 L116 90 Z"/>
+  ${eye(152,44,4)}`,
+ fukui:`<polygon class="bd" points="4,60 68,70 70,86"/>
+  <path class="bd" d="M86 92 L82 136 L98 136 L100 94 Z"/><path class="bd" d="M100 92 L108 136 L124 136 L114 90 Z"/>
+  <ellipse class="bd" cx="94" cy="80" rx="30" ry="18"/>
+  <path class="ac" opacity=".6" d="M78 64 L84 76 L88 63 Z M94 62 L98 74 L103 62 Z M110 66 L112 76 L117 67 Z"/>
+  <path class="bd" d="M110 70 Q124 54 136 50 L142 62 Q132 72 122 86 Z"/>
+  <path class="bd" d="M130 48 Q136 36 156 38 L186 46 Q186 56 168 58 L142 60 Q130 58 130 48 Z"/>
+  <polygon class="th" points="160,58 162,62 165,58 168,62 171,57"/>
+  <path class="bd" d="M118 82 L140 96 L136 101 L116 88 Z"/>
+  <path class="hn" d="M137 95 Q156 96 152 112 Q148 102 135 101 Z"/><path class="hn" d="M133 98 Q146 106 140 118 Q138 108 130 102 Z"/>
+  ${eye(150,44,4)}`,
+ ovi:`<ellipse class="ns" cx="150" cy="132" rx="42" ry="10"/>
+  <ellipse class="hn" cx="134" cy="122" rx="7" ry="11"/><ellipse class="hn" cx="150" cy="120" rx="7" ry="11"/><ellipse class="hn" cx="166" cy="122" rx="7" ry="11"/>
+  <polygon class="bd" points="4,72 56,74 58,92"/><polygon class="ac" points="4,72 10,58 18,76"/><polygon class="ac" points="6,74 2,88 16,80"/>
+  <path class="bd" d="M70 96 L66 134 L82 134 L84 98 Z"/><path class="bd" d="M84 96 L90 134 L104 134 L96 94 Z"/>
+  <ellipse class="bd" cx="80" cy="84" rx="30" ry="20"/>
+  <polygon class="ac" points="90,78 128,104 102,104"/><polygon class="ac" points="86,84 116,110 94,108"/>
+  <path class="bd" d="M96 72 Q108 50 112 36 L124 38 Q120 58 108 82 Z"/>
+  <ellipse class="bd" cx="122" cy="34" rx="13" ry="11"/>
+  <path class="ac" d="M112 28 Q116 4 134 20 Q130 28 124 28 Z"/>
+  <path class="hn" d="M132 30 L144 36 L132 44 Z"/>
+  ${eye(124,32,3.5)}`,
+ theri:`<polygon class="bd" points="20,104 54,92 56,114"/>
+  <rect class="bd" x="64" y="100" width="18" height="36" rx="7"/><rect class="bd" x="88" y="100" width="18" height="36" rx="7"/>
+  <ellipse class="bd" cx="82" cy="86" rx="32" ry="30"/>
+  <polygon class="ac" points="58,62 48,46 70,58"/><polygon class="ac" points="70,57 66,40 82,54"/><polygon class="ac" points="84,56 86,40 94,58"/>
+  <path class="bd" d="M96 66 Q112 40 128 24 L138 32 Q120 52 108 80 Z"/>
+  <ellipse class="bd" cx="138" cy="26" rx="14" ry="9"/>
+  <polygon class="hn" points="148,22 160,28 148,32"/>
+  <path class="bd" d="M100 76 L124 90 L120 98 L98 86 Z"/>
+  <path class="hn" d="M122 90 Q158 92 176 118 Q152 100 122 97 Z"/><path class="hn" d="M120 93 Q152 102 162 130 Q142 108 118 99 Z"/><path class="hn" d="M117 96 Q140 112 144 138 Q130 116 115 101 Z"/>
+  ${eye(140,24,3.5)}`,
+ iguano:`<polygon class="bd" points="2,76 56,70 58,94"/>
+  <path class="bd" d="M64 92 L60 136 L80 136 L84 96 Z"/><path class="bd" d="M84 94 L88 136 L104 136 L100 94 Z"/>
+  <ellipse class="bd" cx="86" cy="82" rx="40" ry="24"/>
+  <path class="ac" opacity=".55" d="M62 66 L66 80 L72 64 Z M80 60 L84 76 L90 60 Z M98 60 L102 76 L108 62 Z"/>
+  <path class="bd" d="M114 88 L124 132 L136 132 L126 86 Z"/>
+  <polygon class="hn" points="124,110 114,94 130,106"/>
+  <path class="bd" d="M112 70 Q126 54 140 50 L146 66 Q132 74 124 90 Z"/>
+  <path class="bd" d="M136 46 Q146 38 164 44 L182 54 Q184 62 174 64 L148 66 Q136 60 136 46 Z"/>
+  <path class="hn" d="M178 53 L190 58 L178 64 Z"/>
+  ${eye(154,50,4)}`,
+ maia:`<ellipse class="ns" cx="162" cy="134" rx="34" ry="8"/>
+  <ellipse class="hn" cx="186" cy="126" rx="6" ry="9"/>
+  <path class="bd" d="M146 132 Q148 118 156 116 Q164 118 162 132 Z"/><path class="bd" d="M164 132 Q166 114 174 112 Q182 116 178 132 Z"/>
+  <circle class="ey" cx="158" cy="120" r="2"/><circle class="ey" cx="176" cy="116" r="2"/>
+  <polygon class="bd" points="2,74 52,68 54,92"/>
+  <path class="bd" d="M56 92 L52 134 L70 134 L74 96 Z"/><path class="bd" d="M74 94 L78 134 L94 134 L90 94 Z"/>
+  <ellipse class="bd" cx="78" cy="82" rx="38" ry="24"/>
+  <path class="ac" opacity=".5" d="M54 70 Q78 54 104 66 Q78 62 54 74 Z"/>
+  <rect class="bd" x="100" y="90" width="13" height="44" rx="5"/>
+  <path class="bd" d="M102 70 Q116 50 126 40 L138 48 Q124 64 116 88 Z"/>
+  <path class="bd" d="M122 36 Q132 28 146 34 L160 46 Q158 54 148 52 L130 50 Q120 46 122 36 Z"/>
+  <ellipse class="ac" cx="134" cy="31" rx="6" ry="4"/>
+  <path class="hn" d="M152 42 L166 46 L160 55 L148 52 Z"/>
+  ${eye(138,39,3.5)}`,
+ kamui:`<polygon class="bd" points="2,78 60,70 62,96"/>
+  <path class="bd" d="M76 98 L72 136 L92 136 L94 100 Z"/><path class="bd" d="M94 98 L100 136 L118 136 L110 96 Z"/>
+  <ellipse class="bd" cx="92" cy="84" rx="42" ry="26"/>
+  <path class="ac" opacity=".5" d="M60 70 L64 84 L70 68 Z M78 62 L82 78 L88 62 Z M96 60 L100 76 L106 62 Z M114 64 L116 78 L122 68 Z"/>
+  <path class="bd" d="M124 92 L132 132 L144 132 L134 90 Z"/>
+  <path class="bd" d="M118 72 Q134 52 146 46 L154 58 Q140 70 132 92 Z"/>
+  <path class="bd" d="M142 42 Q152 34 168 38 L188 50 Q190 58 180 60 L156 60 Q142 56 142 42 Z"/>
+  <path class="ac" d="M146 41 Q148 24 166 30 Q160 36 156 40 Z"/>
+  <path class="hn" d="M182 50 L195 54 L187 62 L178 60 Z"/>
+  ${eye(160,46,4)}`,
+ argent:`<path class="bd" d="M50 88 Q20 96 0 122 Q26 104 54 104 Z"/>
+  <rect class="bd" x="46" y="100" width="20" height="38" rx="7"/><rect class="bd" x="68" y="104" width="18" height="34" rx="7"/>
+  <rect class="bd" x="104" y="104" width="18" height="34" rx="7"/><rect class="bd" x="124" y="100" width="20" height="38" rx="7"/>
+  <ellipse class="bd" cx="94" cy="92" rx="54" ry="28"/>
+  <circle class="ac" opacity=".6" cx="70" cy="80" r="5"/><circle class="ac" opacity=".6" cx="90" cy="74" r="6"/><circle class="ac" opacity=".6" cx="112" cy="78" r="5"/><circle class="ac" opacity=".6" cx="98" cy="92" r="4"/>
+  <path class="bd" d="M128 82 Q150 50 176 30 L186 40 Q162 62 146 100 Z"/>
+  <ellipse class="bd" cx="186" cy="32" rx="12" ry="8"/>
+  ${eye(188,30,3)}`,
+ mosa:`${WAVES}<polygon class="ac" points="8,72 0,50 20,70 2,94"/>
+  <path class="bd" d="M8 72 L62 74 L62 94 Z"/>
+  <ellipse class="bd" cx="92" cy="84" rx="50" ry="18"/>
+  <ellipse class="hn" opacity=".6" cx="96" cy="92" rx="38" ry="8"/>
+  <path class="ac" d="M90 96 L74 120 L100 104 Z"/><path class="ac" d="M122 94 L114 116 L132 100 Z"/>
+  <path class="bd" d="M130 74 L192 78 Q194 86 186 88 L138 98 Z"/>
+  <polygon class="th" points="150,88 153,93 156,88 159,92 162,87 165,91 168,86"/>
+  ${eye(150,80,4)}`,
+ futaba:`${WAVES}<polygon class="bd" points="18,98 46,92 46,106"/>
+  <path class="ac" d="M60 106 L36 128 L72 114 Z"/><path class="ac" d="M96 106 L84 134 L108 112 Z"/>
+  <ellipse class="bd" cx="80" cy="98" rx="36" ry="18"/>
+  <ellipse class="hn" opacity=".5" cx="82" cy="106" rx="26" ry="7"/>
+  <path class="bd" d="M104 92 Q140 70 150 30 L160 32 Q152 76 112 106 Z"/>
+  <ellipse class="bd" cx="164" cy="28" rx="14" ry="8"/>
+  <polygon class="th" points="168,32 170,36 172,32 174,36 176,32"/>
+  ${eye(164,25,3.5)}`
+});
+DRAW.deino=DRAW.raptor+`<polygon class="ac" points="142,40 130,28 148,37"/><polygon class="ac" points="148,38 140,22 154,35"/><polygon class="ac" points="64,70 74,58 80,72"/><polygon class="ac" points="80,66 90,56 94,70"/>`;
+Object.assign(FIGHTERS,{
+ allo:{name:'アロサウルス',dino:1,g:'niku',col:'#e2703a',acc:'#7a3b1d',str:'ジュラき の つよい ハンター！ 3ぼん ゆび の ツメ',sp:'アロ クロー スラッシュ',fx:'⚔️'},
+ giga:{name:'ギガノトサウルス',dino:1,g:'niku',col:'#b8405e',acc:'#ffc2d1',str:'とっても おおきな にくしょく きょうりゅう！',sp:'ギガ インパクト',fx:'💥'},
+ carno:{name:'カルノタウルス',dino:1,g:'niku',col:'#d63c3c',acc:'#ffd23f',str:'め の うえ に 2ほん の つの！',sp:'ツノツノ ダッシュ',fx:'🐂'},
+ dilo:{name:'ディロフォサウルス',dino:1,g:'niku',col:'#f2b134',acc:'#e0245e',str:'あたま に 2まい の とさか！',sp:'ダブル クレスト ビーム',fx:'✨'},
+ fukui:{name:'フクイラプトル',dino:1,g:'niku',col:'#4a9e8f',acc:'#ffe08a',str:'ふくいけん で みつかった！ て の ツメ が おおきい',sp:'ふくい ツメ スラッシュ',fx:'⚡'},
+ deino:{name:'デイノニクス',dino:1,g:'hane',col:'#7b5cff',acc:'#ffd23f',str:'すばやくて、あし の かぎづめ が すごい！',sp:'デイノ キック',fx:'🦶'},
+ ovi:{name:'オヴィラプトル',dino:1,g:'hane',col:'#ff9f43',acc:'#4fc3ff',str:'たまご を だいじ に まもる！',sp:'たまご ガード タックル',fx:'🥚'},
+ theri:{name:'テリジノサウルス',dino:1,g:'sou',col:'#8bc34a',acc:'#ff8fb3',str:'ながーい ツメ！ でも しょくぶつ が すき',sp:'ジャイアント クロー',fx:'🌀'},
+ iguano:{name:'イグアノドン',dino:1,g:'sou',col:'#45b39d',acc:'#ffb74d',str:'おやゆび に とがった トゲ！',sp:'サム スパイク',fx:'📌'},
+ maia:{name:'マイアサウラ',dino:1,g:'sou',col:'#ff7eb6',acc:'#ffe680',str:'こども を そだてる おかあさん きょうりゅう！',sp:'ママ パワー ハグ',fx:'💖'},
+ kamui:{name:'カムイサウルス',dino:1,g:'sou',col:'#5c9dff',acc:'#ffffff',str:'ほっかいどう の きょうりゅう！',sp:'カムイ スノー ブラスト',fx:'❄️'},
+ argent:{name:'アルゼンチノサウルス',dino:1,g:'sou',col:'#9c7bd6',acc:'#ffe08a',str:'とっても とっても おおきい！',sp:'メガトン ストンプ',fx:'🌋'},
+ mosa:{name:'モササウルス',dino:1,notDino:1,g:'sora',col:'#2f7fd1',acc:'#9be7ff',str:'うみ の おおきな ハンター！',sp:'タイダル ウェーブ',fx:'🌊'},
+ futaba:{name:'フタバスズキリュウ',dino:1,notDino:1,g:'sora',col:'#19a7a0',acc:'#c8fff4',str:'にほん の くびながりゅう！',sp:'ながーい くび アクア ショット',fx:'💧'}
+});
+Object.assign(FIGHTERS.trex,{g:'niku'});Object.assign(FIGHTERS.spino,{g:'niku'});Object.assign(FIGHTERS.raptor,{g:'hane'});
+['trike','stego','brachio','ankylo','pachy','para'].forEach(k=>FIGHTERS[k].g='sou');Object.assign(FIGHTERS.ptera,{g:'sora',notDino:1});
+const GROUPS=[{id:'niku',label:'🍖 にく を たべる'},{id:'hane',label:'🪶 はね の ある なかま'},{id:'sou',label:'🌿 しょくぶつ を たべる'},{id:'sora',label:'🌊 そら・うみ（きょうりゅう じゃないよ）'},{id:'nakama',label:'✨ なかま'}];
+const DINO_KEYS=Object.keys(FIGHTERS).filter(k=>FIGHTERS[k].dino);
+const ALL_KEYS=Object.keys(FIGHTERS);
+function fighterPic(key,side){const f=FIGHTERS[key];
+ if(f.dino) return svgPic(key,{cls:'flip'});
+ return `<span class="emo ${f.faceLeft?'flipme':''}">${f.e}</span>`;}
+/* ===================== もんだい (questions) =====================
+ c: choices. {p:key}=picture of dinosaur, {e:emoji,t:label}, {t:text}. a = index of correct answer (choices are shuffled when shown).
+ hide:1 = hide names under pictures. qp = picture in question, sil = silhouette. x = かいせつ (kid). m = もっとしりたい (parents). */
+const Q={
+easy:[
+ {q:'ティラノサウルス は どれ？',c:[{p:'trex'},{p:'trike'},{p:'stego'}],a:0,hide:1,x:'ティラノサウルス は おおきな あたま に するどい は！ 2ほん あし で あるくよ。'},
+ {q:'トリケラトプス は どれ？',c:[{p:'trike'},{p:'brachio'},{p:'trex'}],a:0,hide:1,x:'トリケラトプス は つの が 3ぼん。 あたま の うしろ に おおきな フリル が あるよ。'},
+ {q:'ステゴサウルス は どれ？',c:[{p:'stego'},{p:'ptera'},{p:'trike'}],a:0,hide:1,x:'ステゴサウルス は せなか に いた が ならんで、しっぽ に トゲ が あるよ。'},
+ {q:'ブラキオサウルス は どれ？',c:[{p:'brachio'},{p:'trex'},{p:'stego'}],a:0,hide:1,x:'ブラキオサウルス は くび が ながーい！ とっても おおきな きょうりゅう だよ。'},
+ {q:'プテラノドン は どれ？',c:[{p:'ptera'},{p:'trike'},{p:'brachio'}],a:0,hide:1,x:'プテラノドン は おおきな つばさ で そら を とんだよ。'},
+ {q:'つの が 3ぼん あるのは どれ？',c:[{p:'trike'},{p:'trex'},{p:'brachio'}],a:0,x:'トリケラトプス は「3ぼん の つの の かお」という いみ だよ。'},
+ {q:'せなか に いた が ならんでいるのは どれ？',c:[{p:'stego'},{p:'trike'},{p:'ptera'}],a:0,x:'ステゴサウルス の せなか には いた が 2れつ に ならんでいたよ。'},
+ {q:'くび が とっても ながいのは どれ？',c:[{p:'brachio'},{p:'trex'},{p:'trike'}],a:0,x:'ブラキオサウルス は ながい くび で たかい き の はっぱ を たべたよ。'},
+ {q:'そら を とべるのは どれ？',n:'（プテラノドン は きょうりゅう の いとこ「よくりゅう」だよ）',c:[{p:'ptera'},{p:'stego'},{p:'trike'}],a:0,x:'プテラノドン は きょうりゅう と おなじ じだい に そら を とんでいたよ。'},
+ {q:'おおきな くち と するどい は が あるのは どれ？',c:[{p:'trex'},{p:'brachio'},{p:'stego'}],a:0,x:'ティラノサウルス は かむ ちから が とっても つよかったよ。'},
+ {q:'この かげ は だれ かな？',qp:'trex',sil:1,c:[{t:'ティラノサウルス'},{t:'ブラキオサウルス'},{t:'プテラノドン'}],a:0,x:'おおきな あたま と 2ほん の あし、ちいさな うで。 ティラノサウルス！'},
+ {q:'この かげ は だれ かな？',qp:'trike',sil:1,c:[{t:'トリケラトプス'},{t:'ティラノサウルス'},{t:'プテラノドン'}],a:0,x:'つの と おおきな フリル の かげ は トリケラトプス！'},
+ {q:'この かげ は だれ かな？',qp:'brachio',sil:1,c:[{t:'ブラキオサウルス'},{t:'ステゴサウルス'},{t:'トリケラトプス'}],a:0,x:'ながーい くび の かげ は ブラキオサウルス！'},
+ {q:'きょうりゅう の あかちゃん は なに から うまれる？',c:[{e:'🥚',t:'たまご'},{e:'🍎',t:'りんご'},{e:'☁️',t:'くも'}],a:0,x:'きょうりゅう は たまご から うまれたよ。 たまご の かせき も みつかっているよ。'},
+ {q:'ティラノサウルス の からだ で、とっても ちいさいのは？',qp:'trex',c:[{e:'✋',t:'て（うで）'},{e:'🦶',t:'あし'},{e:'😮',t:'あたま'}],a:0,x:'ティラノサウルス の うで は、おおきな からだ に くらべて とっても ちいさいよ。'}
+],
+normal:[
+ {q:'くさ や はっぱ を たべるのは どれ？',c:[{p:'trike'},{p:'trex'},{p:'raptor'}],a:0,x:'トリケラトプス は くちばし で しょくぶつ を かみきって たべたよ。'},
+ {q:'おにく を たべるのは どれ？',c:[{p:'trex'},{p:'stego'},{p:'brachio'}],a:0,x:'ティラノサウルス は にく を たべる きょうりゅう だよ。'},
+ {q:'いちばん おおきいのは どれ？',c:[{p:'brachio'},{p:'raptor'},{p:'pachy'}],a:0,x:'ブラキオサウルス は きりん より ずっと ずっと おおきかったよ。'},
+ {q:'いちばん ちいさいのは どれ？',c:[{p:'raptor'},{p:'trex'},{p:'brachio'}],a:0,x:'ヴェロキラプトル は いぬ くらい の おおきさ だよ。'},
+ {q:'しっぽ の さき が ハンマー みたいなのは？',c:[{p:'ankylo'},{p:'raptor'},{p:'ptera'}],a:0,x:'アンキロサウルス の しっぽ の さき には かたい こぶ が あったよ。'},
+ {q:'せなか に おおきな「ほ」が あるのは？',c:[{p:'spino'},{p:'trike'},{p:'ankylo'}],a:0,x:'スピノサウルス の せなか には ヨット の ほ みたいな ものが あったよ。'},
+ {q:'あたま が まるくて かちかち なのは？',c:[{p:'pachy'},{p:'brachio'},{p:'stego'}],a:0,x:'パキケファロサウルス は「あつい あたま の トカゲ」という いみ だよ。'},
+ {q:'あたま に ながい つつ（とさか）が あるのは？',c:[{p:'para'},{p:'trex'},{p:'ankylo'}],a:0,x:'パラサウロロフス の とさか は、なか が くだ に なっていたよ。'},
+ {q:'はしる のが いちばん はやそう なのは？',c:[{p:'raptor'},{p:'ankylo'},{p:'stego'}],a:0,x:'ヴェロキラプトル は ほそくて かるい からだ で すばやかったよ。'},
+ {q:'ステゴサウルス の しっぽ には なに が ある？',qp:'stego',c:[{e:'🌵',t:'トゲ'},{e:'🔨',t:'ハンマー'},{t:'つばさ'}],a:0,x:'しっぽ の トゲ を ふって みを まもったよ。'},
+ {q:'トリケラトプス の つの は なんぼん？',qp:'trike',c:[{t:'3ぼん'},{t:'1ぽん'},{t:'10ぽん'}],a:0,x:'め の うえ に 2ほん、はな の うえ に 1ぽん。 あわせて 3ぼん！'},
+ {q:'プテラノドン は なに で そら を とぶ？',qp:'ptera',c:[{t:'つばさ'},{e:'🚁',t:'プロペラ'},{e:'🎈',t:'ふうせん'}],a:0,x:'うで と ながい ゆび に ひふ の まく が はった つばさ で とんだよ。'},
+ {q:'ブラキオサウルス が たべていたのは？',qp:'brachio',c:[{e:'🌳',t:'き の はっぱ'},{e:'🍖',t:'おにく'},{e:'🐟',t:'さかな'}],a:0,x:'ながい くび で たかい ところ の はっぱ を たべたよ。'},
+ {q:'ティラノサウルス は あし なんぼん で あるく？',qp:'trex',c:[{t:'2ほん'},{t:'4ほん'},{t:'6ぽん'}],a:0,x:'ティラノサウルス は うしろあし 2ほん で あるいたよ。'},
+ {q:'トリケラトプス は あし なんぼん で あるく？',qp:'trike',c:[{t:'4ほん'},{t:'2ほん'},{t:'8ぽん'}],a:0,x:'トリケラトプス は 4ほん あし で どっしり あるいたよ。'},
+ {q:'きょうりゅう の ほね が いし に なった ものを なんて いう？',c:[{e:'🦴',t:'かせき'},{e:'🍙',t:'おにぎり'},{e:'⛄',t:'ゆきだるま'}],a:0,x:'かせき を しらべて、きょうりゅう の ことが わかるんだよ。'},
+ {q:'きょうりゅう の かせき が みつかるのは どこ？',c:[{t:'つち や いわ の なか'},{e:'☁️',t:'くも の うえ'},{e:'🧊',t:'れいぞうこ'}],a:0,x:'かせき は いわ の なか から、すこし ずつ ていねい に ほりだすよ。'},
+ {q:'この かげ は だれ かな？',qp:'stego',sil:1,c:[{t:'ステゴサウルス'},{t:'ティラノサウルス'},{t:'プテラノドン'}],a:0,x:'せなか の いた と しっぽ の トゲ。 ステゴサウルス！'},
+ {q:'この かげ は だれ かな？',qp:'ankylo',sil:1,c:[{t:'アンキロサウルス'},{t:'ブラキオサウルス'},{t:'ヴェロキラプトル'}],a:0,x:'ひくくて ひらたい からだ と しっぽ の こぶ。 アンキロサウルス！'},
+ {q:'この かげ は だれ かな？',qp:'ptera',sil:1,c:[{t:'プテラノドン'},{t:'アンキロサウルス'},{t:'トリケラトプス'}],a:0,x:'おおきな つばさ と あたま の とさか。 プテラノドン！'}
+],
+hard:[
+ {q:'スピノサウルス が よく たべていた と かんがえられているのは？',qp:'spino',c:[{e:'🐟',t:'さかな'},{e:'🌿',t:'しだ の はっぱ'},{e:'🥚',t:'たまご だけ'}],a:0,x:'ワニ の ような ほそながい くち で、さかな を つかまえた と かんがえられているよ。'},
+ {q:'ヴェロキラプトル の からだ には なに が あった？',qp:'raptor',c:[{e:'🪶',t:'はね'},{t:'かたい こうら'},{t:'ながい つの'}],a:0,x:'うで の ほね に はね の つけね の あと が みつかって、はね が あった ことが わかったよ。',m:'2007年、ヴェロキラプトルの前腕の骨に「羽軸こぶ（クイルノブ）」が見つかりました。'},
+ {q:'ヴェロキラプトル の あし の ゆび には なに が あった？',qp:'raptor',c:[{t:'おおきな かぎづめ'},{t:'ひづめ'},{t:'みずかき'}],a:0,x:'あし の 2ばんめ の ゆび に、おおきく まがった かぎづめ が あったよ。'},
+ {q:'きょうりゅう が いなく なったのは どのくらい むかし？',c:[{t:'6600まんねん まえ'},{t:'6600ねん まえ'},{t:'66おくねん まえ'}],a:0,x:'やく 6600まんねん まえ。 とり いがい の きょうりゅう が いなく なったよ。',m:'地球の年齢は約46億年なので「66億年前」は地球ができる前です。'},
+ {q:'きょうりゅう が いなく なった おおきな わけ と かんがえられているのは？',c:[{e:'☄️',t:'おおきな いんせき'},{e:'🧑',t:'にんげん が たべた'},{e:'🍦',t:'アイス の たべすぎ'}],a:0,x:'そら から おおきな いんせき が おちてきた ことが おおきな わけ と かんがえられているよ。 にんげん は まだ いなかったよ。',m:'メキシコのユカタン半島に、その衝突でできたチクシュルーブ・クレーターがあります。'},
+ {q:'いま も いきている きょうりゅう の なかま は？',c:[{e:'🐦',t:'とり'},{e:'🐊',t:'ワニ'},{e:'🦎',t:'トカゲ'}],a:0,x:'とり は きょうりゅう の しそん！ ワニ は しんせき だけど きょうりゅう では ないよ。'},
+ {q:'ティラノサウルス が いた じだい は？',qp:'trex',c:[{t:'はくあき'},{t:'ジュラき'},{t:'さんじょうき'}],a:0,x:'ティラノサウルス は はくあき の おわり ごろ に いたよ。'},
+ {q:'ステゴサウルス が いた じだい は？',qp:'stego',c:[{t:'ジュラき'},{t:'はくあき'},{t:'さんじょうき'}],a:0,x:'ステゴサウルス は ジュラき。 ティラノサウルス とは あえなかったんだ。'},
+ {q:'プテラノドン は なん の なかま？',qp:'ptera',c:[{t:'よくりゅう'},{t:'きょうりゅう'},{t:'とり'}],a:0,x:'プテラノドン は「よくりゅう」。 きょうりゅう の いとこ みたいな なかま だよ。'},
+ {q:'アンキロサウルス の からだ を まもっていたのは？',qp:'ankylo',c:[{e:'🛡️',t:'ほね の よろい'},{t:'ふわふわ の け'},{t:'ぬるぬる の ねんえき'}],a:0,x:'ひふ の なか に ほね の いた が たくさん あって、よろい の ように まもっていたよ。'},
+ {q:'パキケファロサウルス の あたま の ほね は？',qp:'pachy',c:[{t:'とっても あつい'},{t:'とっても うすい'},{t:'なか が からっぽ'}],a:0,x:'ドーム の ような あつい ほね の あたま だよ。'},
+ {q:'ティラノサウルス の て の ゆび は なんぼん？',qp:'trex',c:[{t:'2ほん'},{t:'3ぼん'},{t:'5ほん'}],a:0,x:'ちいさな うで に、ゆび は 2ほん だけ！'},
+ {q:'トリケラトプス の あたま の うしろ の おおきな いた は？',qp:'trike',c:[{t:'フリル'},{t:'とさか'},{t:'ほ'}],a:0,x:'トリケラトプス の くび を かこむ いた を フリル と いうよ。'},
+ {q:'「トリケラトプス」の なまえ の いみ は？',c:[{t:'3ぼん の つの の かお'},{t:'3つ の め の かお'},{t:'3ぼん の しっぽ'}],a:0,x:'「トリ」は 3、「ケラ」は つの、「トプス」は かお、という いみ だよ。'},
+ {q:'「ティラノサウルス」の なまえ の いみ は？',c:[{e:'👑',t:'ぼうくん トカゲ'},{t:'すばやい どろぼう'},{t:'やね の トカゲ'}],a:0,x:'ティラノサウルス は「ぼうくん トカゲ」。 つよそう な なまえ だね！'},
+ {q:'「ヴェロキラプトル」の なまえ の いみ は？',c:[{t:'すばやい どろぼう'},{t:'やね の トカゲ'},{t:'おおきな あたま'}],a:0,x:'ヴェロキラプトル は「すばやい どろぼう」という いみ だよ。'},
+ {q:'「ステゴサウルス」の なまえ の いみ は？',c:[{t:'やね の トカゲ'},{t:'すばやい どろぼう'},{t:'ながい くび'}],a:0,x:'せなか の いた が やね の ように みえたから「やね の トカゲ」。'},
+ {q:'ブラキオサウルス の あし、ながいのは どっち？',qp:'brachio',c:[{t:'まえあし'},{t:'うしろあし'},{t:'おなじ'}],a:0,x:'まえあし が ながいから、せなか が ななめ に なっていたよ。「うで トカゲ」という いみ の なまえ だよ。'},
+ {q:'スピノサウルス が くらしていた ばしょ は？',qp:'spino',c:[{e:'🏞️',t:'かわ の ちかく'},{e:'🏔️',t:'ゆき の やま'},{e:'🏜️',t:'みず の ない さばく'}],a:0,x:'スピノサウルス は かわ の ある ところ で、みず に よく はいって いた と かんがえられているよ。'},
+ {q:'パラサウロロフス の とさか で できた と かんがえられているのは？',qp:'para',c:[{e:'🎺',t:'おと を ひびかせる'},{e:'🔦',t:'ひかる'},{e:'🔥',t:'ひ を ふく'}],a:0,x:'とさか の なか の くだ で、ラッパ の ように おと を ひびかせた と かんがえられているよ。'},
+ {q:'この かげ は だれ かな？',qp:'pachy',sil:1,c:[{t:'パキケファロサウルス'},{t:'ヴェロキラプトル'},{t:'パラサウロロフス'}],a:0,x:'まるい ドーム の あたま。 パキケファロサウルス！'},
+ {q:'この かげ は だれ かな？',qp:'spino',sil:1,c:[{t:'スピノサウルス'},{t:'ステゴサウルス'},{t:'ティラノサウルス'}],a:0,x:'せなか の おおきな ほ と ながい くち。 スピノサウルス！'},
+ {q:'この かげ は だれ かな？',qp:'para',sil:1,c:[{t:'パラサウロロフス'},{t:'パキケファロサウルス'},{t:'ヴェロキラプトル'}],a:0,x:'うしろ に のびる ながい とさか。 パラサウロロフス！'}
+],
+hakase:[
+ {q:'ティラノサウルス が すんでいた のは どこ？',qp:'trex',c:[{t:'きたアメリカ'},{t:'アフリカ'},{t:'オーストラリア'}],a:0,x:'ティラノサウルス の かせき は きたアメリカ で みつかっているよ。',m:'約6800万〜6600万年前（白亜紀の終わり）の北アメリカ西部にいました。'},
+ {q:'ステゴサウルス と ティラノサウルス は あえた？',c:[{t:'あえなかった'},{t:'いっしょ に くらしていた'},{t:'ときどき あった'}],a:0,x:'ステゴサウルス は ティラノサウルス より ずっと ずっと まえ の ジュラき に いたよ。',m:'両者の間は8000万年以上。ティラノサウルスと私たちの間（約6600万年）より長い時間です。'},
+ {q:'トリケラトプス と ティラノサウルス は？',c:[{t:'おなじ じだい に いた'},{t:'あえなかった'},{t:'いま も いる'}],a:0,x:'どちら も はくあき の おわり に、きたアメリカ に いたよ。',m:'アメリカのヘルクリーク層などから両方の化石が見つかっています。'},
+ {q:'ジュラき の おおきな にくしょく きょうりゅう は？',c:[{t:'アロサウルス'},{t:'ティラノサウルス'},{t:'トリケラトプス'}],a:0,x:'アロサウルス は ジュラき の おおきな にくしょく きょうりゅう。 ステゴサウルス と おなじ じだい だよ。',m:'北アメリカのモリソン層から、アロサウルスとステゴサウルスの化石が見つかっています。'},
+ {q:'「カルノタウルス」の なまえ の いみ は？',qp:'carno',c:[{t:'にく を たべる おうし'},{t:'くさ を たべる うま'},{t:'そら とぶ うし'}],a:0,x:'め の うえ の つの が おうし みたい だから ついた なまえ だよ。',m:'白亜紀後期のアルゼンチンの肉食恐竜。皮膚の跡の化石も見つかっています。'},
+ {q:'ながい つめ の テリジノサウルス。 たべていた と かんがえられているのは？',c:[{e:'🌿',t:'しょくぶつ'},{e:'🦕',t:'おおきな きょうりゅう'},{e:'🐟',t:'さかな'}],a:0,x:'こわそう な ながい つめ だけど、しょくぶつ を たべていた と かんがえられているよ。',m:'テリジノサウルスの仲間は、肉食恐竜（獣脚類）から植物食に変わったグループと考えられています。'},
+ {q:'イグアノドン の おやゆび の トゲ、さいしょ は どこ に ある と おもわれていた？',qp:'iguano',c:[{t:'はな の うえ'},{t:'しっぽ の さき'},{t:'せなか'}],a:0,x:'さいしょ は はな の うえ の つの だと おもわれていたよ。 あとで おやゆび だと わかったんだ。',m:'イグアノドンは1825年に名前がついた、2番目に命名された恐竜です。'},
+ {q:'「マイアサウラ」の なまえ の いみ は？',c:[{t:'よい おかあさん トカゲ'},{t:'すばやい どろぼう'},{t:'やね の トカゲ'}],a:0,x:'す と たまご と あかちゃん の かせき が みつかって、こども を そだてていた と かんがえられているよ。',m:'アメリカ・モンタナ州で、巣の跡がまとまって見つかりました。'},
+ {q:'フタバスズキリュウ は なん の なかま？',c:[{t:'くびながりゅう'},{t:'きょうりゅう'},{t:'よくりゅう'}],a:0,x:'うみ に いた くびながりゅう。 きょうりゅう では ないよ。',m:'1968年に福島県いわき市で当時高校生の鈴木直さんが発見し、2006年に正式に命名されました。'},
+ {q:'カムイサウルス（むかわりゅう）が みつかったのは？',c:[{t:'ほっかいどう'},{t:'おきなわ'},{t:'とうきょう'}],a:0,x:'ほっかいどう の むかわちょう で、ほぼ ぜんしん の ほね が みつかったよ。',m:'植物食のハドロサウルス科。2019年に「カムイサウルス・ジャポニクス」と命名されました。'},
+ {q:'フクイラプトル が みつかった けん は？',c:[{t:'ふくいけん'},{t:'ほっかいどう'},{t:'おきなわけん'}],a:0,x:'ふくいけん は きょうりゅう の かせき が たくさん みつかる ところ。 フクイラプトル は にくしょく だよ。'},
+ {q:'しそちょう（アーケオプテリクス）に あったのは？',c:[{t:'はね と、は と、ほね の ある しっぽ'},{t:'は の ない くちばし だけ'},{t:'つの と こうら'}],a:0,x:'とり の ような はね と、きょうりゅう の ような は と しっぽ を もっていたよ。',m:'ジュラ紀後期（約1億5000万年前）のドイツで見つかりました。翼には爪のある指もありました。'},
+ {q:'この なか で いちばん おおきい と かんがえられているのは？',c:[{t:'アルゼンチノサウルス'},{t:'ティラノサウルス'},{t:'ヴェロキラプトル'}],a:0,x:'アルゼンチノサウルス は りく に いた どうぶつ の なか で、とっても おおきい ほう だよ。',m:'アルゼンチンの竜脚類。全長30m以上と推定されますが、化石が少ないため推定には幅があります。'},
+ {q:'ミクロラプトル の はね の ついた つばさ は なんまい？',c:[{t:'4まい'},{t:'2まい'},{t:'0まい'}],a:0,x:'うで と あし の りょうほう に はね が あって、4まい の つばさ の ように なっていたよ。',m:'中国で見つかった小型の恐竜です。'},
+ {q:'「デイノニクス」の なまえ の いみ は？',c:[{t:'おそろしい つめ'},{t:'よい おかあさん'},{t:'おおきな あたま'}],a:0,x:'あし に おおきな かぎづめ が あったよ。',m:'1960年代のデイノニクスの研究から、恐竜は活発で鳥に近い動物だという考えが広まりました。'},
+ {q:'きょうりゅう の うんち の かせき は なんて いう？',c:[{t:'ふんせき（コプロライト）'},{t:'こはく'},{t:'ほうせき'}],a:0,x:'うんち の かせき を しらべると、なに を たべていたか が わかるんだよ。'},
+ {q:'ティラノサウルス や ヴェロキラプトル の グループ は？',c:[{t:'じゅうきゃくるい'},{t:'りゅうきゃくるい'},{t:'よくりゅう'}],a:0,x:'じゅうきゃくるい は 2ほん あし で あるく きょうりゅう の グループ。 とり も この なかま！'},
+ {q:'ブラキオサウルス や アルゼンチノサウルス の グループ は？',c:[{t:'りゅうきゃくるい'},{t:'じゅうきゃくるい'},{t:'くびながりゅう'}],a:0,x:'りゅうきゃくるい は くび と しっぽ が ながい、おおきな しょくぶつしょく の きょうりゅう だよ。',m:'くびながりゅう（首長竜）は海の爬虫類で、恐竜ではありません。'},
+ {q:'こし の ほね で わけると、トリケラトプス は どっち？',c:[{t:'ちょうばんるい（とり の ような こし）'},{t:'りゅうばんるい（トカゲ の ような こし）'},{t:'どちら でも ない'}],a:0,x:'トリケラトプス や ステゴサウルス は「ちょうばんるい」だよ。',m:'ふしぎなことに、鳥そのものは「竜盤類」の獣脚類から進化しました。'},
+ {q:'きょうりゅう が はじめて あらわれた じだい は？',c:[{t:'さんじょうき'},{t:'ジュラき'},{t:'はくあき'}],a:0,x:'きょうりゅう は さんじょうき、やく 2おく3000まんねん まえ に あらわれたよ。'},
+ {q:'じだい の じゅんばん で ただしいのは？',c:[{t:'さんじょうき → ジュラき → はくあき'},{t:'はくあき → ジュラき → さんじょうき'},{t:'ジュラき → さんじょうき → はくあき'}],a:0,x:'ふるい じゅん に、さんじょうき、ジュラき、はくあき。 ぜんぶ まとめて「ちゅうせいだい」だよ。'},
+ {q:'スピノサウルス の かせき が はじめて みつかった くに は？',qp:'spino',c:[{t:'エジプト'},{t:'にほん'},{t:'カナダ'}],a:0,x:'さいしょ の かせき は アフリカ の エジプト で みつかったよ。',m:'最初の化石はドイツの博物館にありましたが、1944年の空襲で失われました。'},
+ {q:'アンキロサウルス の しっぽ の こぶ は なに で できていた？',qp:'ankylo',c:[{t:'ほね'},{t:'いし'},{t:'き'}],a:0,x:'ほね が くっついて できた こぶ で、ハンマー の ように ふった と かんがえられているよ。'},
+ {q:'プテラノドン の くち には は が あった？',qp:'ptera',c:[{t:'なかった'},{t:'たくさん あった'},{t:'1ぽん だけ'}],a:0,x:'プテラノドン は「は の ない つばさ」という いみ。 は が なかったよ。'},
+ {q:'ほんもの の ヴェロキラプトル の おおきさ は？',qp:'raptor',c:[{t:'いぬ くらい'},{t:'ぞう くらい'},{t:'ありんこ くらい'}],a:0,x:'えいが の ラプトル より ずっと ちいさくて、はね も あったよ。',m:'体長約2m（多くは尾）、体重15kg前後と推定されています。'},
+ {q:'モササウルス に ちかい いま の いきもの は？',c:[{e:'🦎',t:'トカゲ や ヘビ'},{e:'🐬',t:'イルカ'},{e:'🦈',t:'サメ'}],a:0,x:'モササウルス は うみ に すんだ、トカゲ や ヘビ の なかま。 きょうりゅう では ないよ。'},
+ {q:'トリケラトプス の くち の さき は？',qp:'trike',c:[{t:'くちばし'},{t:'ながい きば'},{t:'ストロー'}],a:0,x:'オウム の ような くちばし で、かたい しょくぶつ を かみきったよ。'}
+]};
+/* ---- v3: more questions ---- */
+Q.easy.push(
+ {q:'スピノサウルス は どれ？',c:[{p:'spino'},{p:'trike'},{p:'brachio'}],a:0,hide:1,x:'せなか の おおきな ほ と ほそながい くち が スピノサウルス の めじるし！'},
+ {q:'アンキロサウルス は どれ？',c:[{p:'ankylo'},{p:'stego'},{p:'trex'}],a:0,hide:1,x:'ひくくて かたい よろい の からだ、しっぽ に こぶ。 アンキロサウルス！'},
+ {q:'パキケファロサウルス は どれ？',c:[{p:'pachy'},{p:'para'},{p:'raptor'}],a:0,hide:1,x:'まるくて かたい あたま が パキケファロサウルス の めじるし！'},
+ {q:'くび が ながくて、うみ に いた のは どれ？',n:'（きょうりゅう じゃない なかま も いるよ）',c:[{p:'futaba'},{p:'trex'},{p:'trike'}],a:0,x:'フタバスズキリュウ は うみ の「くびながりゅう」。 きょうりゅう じゃないよ。'},
+ {q:'うみ を およぐ のは どれ？',c:[{p:'mosa'},{p:'stego'},{p:'trike'}],a:0,x:'モササウルス は うみ に すんでいた おおきな はちゅうるい。 きょうりゅう じゃないよ。'},
+ {q:'たまご を まもっている のは どれ？',c:[{p:'ovi'},{p:'trex'},{p:'spino'}],a:0,x:'オヴィラプトル の なかま は、す の たまご を あたためていた かせき が みつかっているよ。'},
+ {q:'て に ながーい ツメ が ある のは どれ？',c:[{p:'theri'},{p:'brachio'},{p:'stego'}],a:0,x:'テリジノサウルス の ツメ は とっても ながいよ。'},
+ {q:'あたま に とさか が 2まい ある のは どれ？',c:[{p:'dilo'},{p:'trike'},{p:'brachio'}],a:0,x:'ディロフォサウルス は あたま に 2まい の とさか が ならんでいたよ。'},
+ {q:'ステゴサウルス の あし は なんぼん？',qp:'stego',c:[{t:'4ほん'},{t:'2ほん'},{t:'6ぽん'}],a:0,x:'ステゴサウルス は 4ほん あし で のっしのっし あるいたよ。'},
+ {q:'きょうりゅう が あるいた あと に のこる のは？',c:[{e:'👣',t:'あしあと'},{e:'🌈',t:'にじ'},{e:'🎈',t:'ふうせん'}],a:0,x:'あしあと の かせき も たくさん みつかっているよ。'},
+ {q:'ティラノサウルス は なに を たべた？',qp:'trex',c:[{e:'🍖',t:'おにく'},{e:'🥕',t:'にんじん'},{e:'🍰',t:'ケーキ'}],a:0,x:'ティラノサウルス は ほか の きょうりゅう を たべる にくしょく だよ。'},
+ {q:'トリケラトプス は なに を たべた？',qp:'trike',c:[{e:'🌿',t:'しょくぶつ'},{e:'🍖',t:'おにく'},{e:'🍭',t:'あめ'}],a:0,x:'トリケラトプス は しょくぶつ を たべる きょうりゅう だよ。'},
+ {q:'どっち が おおきい？',c:[{p:'trex'},{p:'raptor'},{t:'おなじ くらい'}],a:0,x:'ティラノサウルス は ヴェロキラプトル より ずっと ずっと おおきいよ。'},
+ {q:'ぞう と ブラキオサウルス、どっち が おおきい？',c:[{p:'brachio'},{e:'🐘',t:'ぞう'},{t:'おなじ くらい'}],a:0,x:'ブラキオサウルス は ぞう より ずっと おおきくて おもかったよ。'},
+ {q:'きょうりゅう の ほね は どこ で みられる？',c:[{e:'🏛️',t:'はくぶつかん'},{e:'🏊',t:'プール'},{e:'🛒',t:'スーパー'}],a:0,x:'はくぶつかん で ほんもの の かせき や ほね の もけい が みられるよ。'},
+ {q:'かせき を しらべる はかせ は だれ？',c:[{e:'🔍',t:'こせいぶつ がくしゃ'},{e:'🍳',t:'コック さん'},{e:'🚒',t:'しょうぼうし'}],a:0,x:'かせき を しらべる はかせ を「こせいぶつ がくしゃ」と いうよ。'},
+ {q:'きょうりゅう が いた のは いつ？',c:[{t:'ずっと ずっと むかし'},{t:'きのう'},{t:'あした'}],a:0,x:'きょうりゅう が いた のは、にんげん が うまれる ずっと まえ の むかし だよ。'}
+);
+Q.normal.push(
+ {q:'この かげ は だれ かな？',qp:'carno',sil:1,c:[{t:'カルノタウルス'},{t:'ブラキオサウルス'},{t:'ステゴサウルス'}],a:0,x:'め の うえ の 2ほん の つの。 カルノタウルス！'},
+ {q:'この かげ は だれ かな？',qp:'dilo',sil:1,c:[{t:'ディロフォサウルス'},{t:'トリケラトプス'},{t:'アンキロサウルス'}],a:0,x:'あたま の 2まい の とさか。 ディロフォサウルス！'},
+ {q:'この かげ は だれ かな？',qp:'argent',sil:1,c:[{t:'アルゼンチノサウルス'},{t:'ステゴサウルス'},{t:'トリケラトプス'}],a:0,x:'ながい くび と ながい しっぽ、とっても おおきな からだ。 アルゼンチノサウルス！'},
+ {q:'この かげ は だれ かな？',qp:'iguano',sil:1,c:[{t:'イグアノドン'},{t:'ティラノサウルス'},{t:'プテラノドン'}],a:0,x:'おやゆび の トゲ と ながい かお。 イグアノドン！'},
+ {q:'おやゆび が トゲ の ように とがっている のは？',c:[{p:'iguano'},{p:'trex'},{p:'brachio'}],a:0,x:'イグアノドン の おやゆび は とがった トゲ だよ。'},
+ {q:'め の うえ に つの が ある にくしょく きょうりゅう は？',c:[{p:'carno'},{p:'stego'},{p:'brachio'}],a:0,x:'カルノタウルス は め の うえ に 2ほん の つの が ある にくしょく きょうりゅう だよ。'},
+ {q:'プテラノドン が たべていた と かんがえられているのは？',qp:'ptera',c:[{e:'🐟',t:'さかな'},{e:'🍌',t:'バナナ'},{e:'🌻',t:'はな'}],a:0,x:'うみ の うえ を とんで、さかな を とって たべていた と かんがえられているよ。'},
+ {q:'ステゴサウルス と アンキロサウルス が たべていたのは？',c:[{e:'🌿',t:'しょくぶつ'},{e:'🍖',t:'おにく'},{e:'🐟',t:'さかな'}],a:0,x:'どちら も しょくぶつ を たべる きょうりゅう だよ。'},
+ {q:'アロサウルス が たべていたのは？',qp:'allo',c:[{e:'🍖',t:'おにく'},{e:'🌿',t:'しょくぶつ'},{e:'🍯',t:'はちみつ'}],a:0,x:'アロサウルス は するどい は と ツメ の にくしょく きょうりゅう だよ。'},
+ {q:'からだ が いちばん おもい のは どれ？',c:[{p:'trex'},{p:'ptera'},{p:'raptor'}],a:0,x:'プテラノドン は つばさ は おおきい けど、からだ は かるかったよ。 いちばん おもい のは ティラノサウルス。'},
+ {q:'くびながりゅう は どれ？',n:'（きょうりゅう じゃないよ）',c:[{p:'futaba'},{p:'mosa'},{p:'ptera'}],a:0,x:'フタバスズキリュウ は くびながりゅう。 モササウルス は うみ の トカゲ の なかま、プテラノドン は よくりゅう だよ。'},
+ {q:'イルカ みたいな かたち の「ぎょりゅう」は どれ？',n:'（きょうりゅう じゃないよ）',c:[{e:'🐬',t:'イクチオサウルス'},{t:'ステゴサウルス'},{t:'ティラノサウルス'}],a:0,x:'イクチオサウルス は イルカ の ような かたち の うみ の はちゅうるい。 きょうりゅう じゃないよ。'},
+ {q:'きょうりゅう じゃない のは どれ？',c:[{p:'ptera'},{p:'ankylo'},{p:'spino'}],a:0,x:'プテラノドン は「よくりゅう」。 きょうりゅう の いとこ みたいな なかま だよ。'},
+ {q:'にくしょく きょうりゅう の あしあと、みえる ゆび は なんぼん？',c:[{t:'3ぼん'},{t:'1ぽん'},{t:'10ぽん'}],a:0,x:'ティラノサウルス の ような にくしょく きょうりゅう の あしあと は、ゆび が 3ぼん みえるよ。'},
+ {q:'ブラキオサウルス みたいな おおきな きょうりゅう の あしあと は？',c:[{t:'まるくて とっても おおきい'},{t:'ちいさくて ほそい'},{t:'あしあと は のこらない'}],a:0,x:'くび の ながい おおきな きょうりゅう の あしあと は、まるくて おおきな くぼみ に なっているよ。'},
+ {q:'マイアサウラ の あかちゃん が そだった ところ は？',qp:'maia',c:[{t:'す'},{e:'🏠',t:'いえ'},{e:'🌊',t:'うみ'}],a:0,x:'す の かせき から、マイアサウラ の あかちゃん は す で そだった と かんがえられているよ。'},
+ {q:'カムイサウルス の くち は どんな かたち？',qp:'kamui',c:[{t:'カモ の くちばし みたい'},{t:'ワニ みたい'},{t:'ストロー みたい'}],a:0,x:'カムイサウルス は「カモノハシりゅう（ハドロサウルス）」の なかま。 くち が カモ みたい だよ。'},
+ {q:'にほん で みつかった きょうりゅう は どれ？',c:[{p:'kamui'},{p:'trike'},{p:'stego'}],a:0,x:'カムイサウルス は ほっかいどう で みつかった きょうりゅう だよ。'},
+ {q:'おおきな きょうりゅう の たまご の おおきさ は？',c:[{e:'⚽',t:'ボール くらい'},{e:'🚗',t:'くるま くらい'},{e:'🏠',t:'いえ くらい'}],a:0,x:'からだ が おおきい きょうりゅう でも、たまご は ボール くらい の おおきさ だったよ。'}
+);
+Q.hard.push(
+ {q:'きょうりゅう の ほんとう の いろ は わかる？',c:[{t:'ほとんど まだ わからない'},{t:'ぜんぶ みどりいろ'},{t:'ぜんぶ むらさきいろ'}],a:0,x:'ほね から は いろ が わからない。 はね の かせき から いろ が わかった きょうりゅう も すこし いるよ。',m:'羽毛化石に残るメラノソーム（色素を含む小器官）の形から、一部の恐竜の色が推定されています。'},
+ {q:'きょうりゅう の なまえ の「サウルス」の いみ は？',c:[{t:'トカゲ'},{t:'とり'},{t:'さかな'}],a:0,x:'「サウルス」は ギリシャ の ことば で トカゲ という いみ だよ。'},
+ {q:'「ディロフォサウルス」の なまえ の いみ は？',qp:'dilo',c:[{t:'2つ の とさか の トカゲ'},{t:'はやい あし の トカゲ'},{t:'おおきな つの の トカゲ'}],a:0,x:'あたま の 2まい の とさか から ついた なまえ だよ。',m:'映画のように首のえりを広げたり毒を吐いたりした証拠は見つかっていません。'},
+ {q:'「ギガノトサウルス」の なまえ の いみ は？',qp:'giga',c:[{t:'きょだい な みなみ の トカゲ'},{t:'ちいさな きた の トカゲ'},{t:'そら とぶ トカゲ'}],a:0,x:'みなみアメリカ で みつかった、とっても おおきな にくしょく きょうりゅう だよ。'},
+ {q:'ギガノトサウルス が みつかった くに は？',qp:'giga',c:[{t:'アルゼンチン'},{t:'にほん'},{t:'イギリス'}],a:0,x:'ギガノトサウルス は みなみアメリカ の アルゼンチン で みつかったよ。'},
+ {q:'て の ゆび が おおい のは どっち？',c:[{p:'allo'},{p:'trex'},{t:'おなじ'}],a:0,x:'アロサウルス は 3ぼん、ティラノサウルス は 2ほん。 アロサウルス の ほう が おおいよ。'},
+ {q:'カルノタウルス の うで は？',qp:'carno',c:[{t:'とても みじかい'},{t:'とても ながい'},{t:'つばさ に なっている'}],a:0,x:'カルノタウルス の うで は、ティラノサウルス より も もっと みじかかったよ。'},
+ {q:'イクチオサウルス の あかちゃん は どう うまれた？',c:[{t:'おかあさん の おなか から'},{t:'すな に うんだ たまご から'},{t:'き の み から'}],a:0,x:'イクチオサウルス は うみ の なか で あかちゃん を うんだ ことが、かせき から わかっているよ。'},
+ {q:'とっても おおきな よくりゅう は どれ？',c:[{t:'ケツァルコアトルス'},{t:'ヴェロキラプトル'},{t:'パキケファロサウルス'}],a:0,x:'ケツァルコアトルス は つばさ を ひろげると 10メートル くらい。 そら を とんだ いきもの で とても おおきい ほう だよ。'},
+ {q:'デイノニクス と ヴェロキラプトル、おおきい のは？',c:[{p:'deino'},{p:'raptor'},{t:'おなじ'}],a:0,x:'デイノニクス は ヴェロキラプトル より ひとまわり おおきかったよ。'},
+ {q:'ステゴサウルス の せなか の いた は なんれつ？',qp:'stego',c:[{t:'2れつ'},{t:'1れつ'},{t:'5れつ'}],a:0,x:'いた は 2れつ に、たがいちがい に ならんでいたよ。'},
+ {q:'フリル に トゲ が たくさん ある、トリケラトプス の なかま は？',c:[{t:'スティラコサウルス'},{t:'ステゴサウルス'},{t:'ブラキオサウルス'}],a:0,x:'スティラコサウルス は はな の おおきな つの と、フリル の トゲトゲ が かっこいい つのりゅう だよ。'},
+ {q:'「オヴィラプトル」の なまえ の いみ は？',qp:'ovi',c:[{t:'たまご どろぼう'},{t:'よい おかあさん'},{t:'はやい あし'}],a:0,x:'たまご を ぬすんだ と おもわれて ついた なまえ。 でも ほんとう は じぶん の たまご を まもっていた と わかったんだ。'},
+ {q:'「テリジノサウルス」の なまえ の いみ は？',qp:'theri',c:[{t:'おおがま トカゲ'},{t:'ながい くび トカゲ'},{t:'たまご トカゲ'}],a:0,x:'くさ を かる「おおがま」みたい な ながい ツメ から ついた なまえ だよ。'},
+ {q:'「イグアノドン」の なまえ の いみ は？',qp:'iguano',c:[{t:'イグアナ の は'},{t:'イグアナ の しっぽ'},{t:'おおきな つの'}],a:0,x:'は が いま の イグアナ の は に にていた から ついた なまえ だよ。'},
+ {q:'ダチョウ みたいに はやく はしれた と かんがえられているのは？',c:[{t:'オルニトミムス'},{t:'アンキロサウルス'},{t:'ステゴサウルス'}],a:0,x:'オルニトミムス は ダチョウ に にた からだ で、はやく はしれた と かんがえられているよ。'},
+ {q:'アンキロサウルス が いた じだい は？',qp:'ankylo',c:[{t:'はくあき'},{t:'ジュラき'},{t:'さんじょうき'}],a:0,x:'アンキロサウルス は はくあき の おわり、ティラノサウルス と おなじ ころ に いたよ。'},
+ {q:'ブラキオサウルス が いた じだい は？',qp:'brachio',c:[{t:'ジュラき'},{t:'はくあき'},{t:'さんじょうき'}],a:0,x:'ブラキオサウルス は ジュラき、ステゴサウルス と おなじ ころ に いたよ。'},
+ {q:'スピノサウルス の せなか の ほ の なか には？',qp:'spino',c:[{t:'ながい ほね'},{t:'みず'},{t:'くうき だけ'}],a:0,x:'せぼね から ながい ほね が のびて、ほ を ささえていたよ。'}
+);
+Q.hakase.push(
+ {q:'ギガノトサウルス と ティラノサウルス は あえた？',c:[{t:'あえなかった'},{t:'まいにち あっていた'},{t:'いっしょ に くらしていた'}],a:0,x:'ギガノトサウルス は みなみアメリカ、ティラノサウルス は きたアメリカ。 いた じだい も ちがうよ。',m:'ギガノトサウルスは約9800万年前、ティラノサウルスは約6800万〜6600万年前です。'},
+ {q:'ジュラき に いなかった のは どれ？',c:[{p:'trike'},{p:'stego'},{p:'allo'}],a:0,x:'トリケラトプス は はくあき の おわり。 ステゴサウルス と アロサウルス は ジュラき だよ。'},
+ {q:'さんじょうき に いた きょうりゅう は？',c:[{t:'プラテオサウルス'},{t:'ティラノサウルス'},{t:'トリケラトプス'}],a:0,x:'プラテオサウルス は さんじょうき の おわり に いた、くび の ながい しょくぶつしょく きょうりゅう だよ。'},
+ {q:'はね の ある きょうりゅう の かせき が たくさん みつかった ばしょ は？',c:[{t:'ちゅうごく'},{t:'アイスランド'},{t:'ハワイ'}],a:0,x:'ちゅうごく では、はね の あと が のこった きょうりゅう の かせき が たくさん みつかっているよ。',m:'中国・遼寧省の地層が有名です。アイスランドやハワイは火山でできた新しい島で、恐竜の化石は見つかりません。'},
+ {q:'ふくいけん で みつかった きょうりゅう で は ない のは？',c:[{t:'カムイサウルス'},{t:'フクイサウルス'},{t:'フクイティタン'}],a:0,x:'カムイサウルス は ほっかいどう。 フクイサウルス と フクイティタン は ふくいけん で みつかったよ。'},
+ {q:'カモノハシりゅう（ハドロサウルス）の なかま の は は？',c:[{t:'たくさん の は が すきま なく ならんでいた'},{t:'は が 1ぽん だけ'},{t:'は が ぜんぜん なかった'}],a:0,x:'なんびゃく ほん も の は が ならんで、しょくぶつ を すりつぶして たべたよ。',m:'「デンタルバッテリー」と呼ばれ、すり減ると下から新しい歯が生えてきました。'},
+ {q:'りゅうきゃくるい の ほね の なか には なに が あった？',c:[{t:'くうき の はいる ところ'},{t:'みず'},{t:'ほうせき'}],a:0,x:'とり と おなじ ように、ほね に くうき の はいる ところ が あって、からだ を かるく していたよ。'},
+ {q:'とり いがい で、きょうりゅう に いちばん ちかい いま の いきもの は？',c:[{e:'🐊',t:'ワニ'},{e:'🦎',t:'トカゲ'},{e:'🐢',t:'カメ'}],a:0,x:'ワニ は きょうりゅう の しんせき。 とり と ワニ は どちら も「しゅりゅう」の なかま だよ。'},
+ {q:'ステゴサウルス の しっぽ の トゲ の あだな は？',qp:'stego',c:[{t:'サゴマイザー'},{t:'ハンマー'},{t:'ドリル'}],a:0,x:'まんが から うまれた あだな だけど、はかせ たち も つかっているよ。'},
+ {q:'パキケファロサウルス が いた じだい は？',qp:'pachy',c:[{t:'はくあき'},{t:'ジュラき'},{t:'さんじょうき'}],a:0,x:'パキケファロサウルス は はくあき の おわり、きたアメリカ に いたよ。'},
+ {q:'ミクロラプトル の からだ の おおきさ は？',c:[{t:'カラス くらい'},{t:'ぞう くらい'},{t:'バス くらい'}],a:0,x:'ミクロラプトル は カラス くらい の ちいさな きょうりゅう。 4まい の つばさ が あったよ。'},
+ {q:'せかい で はじめて なまえ が ついた きょうりゅう は？',c:[{t:'メガロサウルス'},{t:'ティラノサウルス'},{t:'トリケラトプス'}],a:0,x:'メガロサウルス は 1824ねん に なまえ が ついた、さいしょ の きょうりゅう だよ。',m:'イギリスのウィリアム・バックランドが命名しました。'},
+ {q:'きょうりゅう の かせき が みつかった のは どこ？',c:[{t:'ぜんぶ の たいりく（なんきょく も）'},{t:'アメリカ だけ'},{t:'にほん だけ'}],a:0,x:'きょうりゅう の かせき は なんきょく も ふくめて、ぜんぶ の たいりく で みつかっているよ。'}
+);
+const LEVELS={easy:{label:'やさしい',stars:'⭐',opHp:60,meDmg:[22,28],opDmg:15},normal:{label:'ふつう',stars:'⭐⭐',opHp:100,meDmg:[22,30],opDmg:18},hard:{label:'むずかしい',stars:'⭐⭐⭐',opHp:140,meDmg:[24,32],opDmg:20},hakase:{label:'はかせ',stars:'🎓',opHp:180,meDmg:[26,34],opDmg:20}};
+
+/* ===================== きほん (core) ===================== */
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const S={level:'easy',sound:true,speech:true,quiz:null,b:null,opKey:null,meKey:null};
+try{const sv=JSON.parse(localStorage.getItem('dinoGameSettings')||'{}');if(sv.level&&LEVELS[sv.level])S.level=sv.level;if(sv.sound===false)S.sound=false;if(sv.speech===false)S.speech=false;}catch(e){}
+function save(){try{localStorage.setItem('dinoGameSettings',JSON.stringify({level:S.level,sound:S.sound,speech:S.speech}));}catch(e){}}
+let timers=[];function later(fn,ms){const t=setTimeout(fn,ms);timers.push(t);return t;}
+function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));}
+
+/* ===================== おと (sound) =====================
+ Every sound effect is synthesized once into samples (no network). Playback:
+  1) Web Audio (AudioBuffer) when the AudioContext is running;
+  2) otherwise HTMLAudioElement with an in-memory WAV data URI (pool of elements unlocked on first tap).
+ iOS: AudioContext is created/resumed synchronously inside the first touchend/click,
+ navigator.audioSession.type='playback' (Safari 16.4+) lets sound play even with the silent switch on,
+ and a silent <audio> is played on first tap to route output as media playback. */
+const SR=22050;
+function synth(spec){let end=0;spec.forEach(v=>end=Math.max(end,(v.w||0)+v.d));const N=Math.ceil((end+0.05)*SR);const out=new Float32Array(N);
+ spec.forEach(v=>{const s0=Math.floor((v.w||0)*SR),n=Math.floor(v.d*SR),vol=v.v||0.2,att=Math.min(0.02,v.d/4),k=Math.log(vol/0.0005)/Math.max(0.01,v.d-att);
+  let ph=0,lp1=0,lp2=0;
+  for(let i=0;i<n&&s0+i<N;i++){const t=i/SR;const env=t<att?vol*t/att:vol*Math.exp(-k*(t-att));let x;
+   if(v.k==='n'){const fc=v.f*Math.pow((v.f2||v.f)/v.f,t/v.d);const r=Math.random()*2-1;
+    const a1=1-Math.exp(-2*Math.PI*Math.min(fc*1.4,SR/2.2)/SR);lp1+=a1*(r-lp1);
+    if(v.bp){const a2=1-Math.exp(-2*Math.PI*fc*0.7/SR);lp2+=a2*(r-lp2);x=(lp1-lp2)*2.5;}else x=lp1*1.6;}
+   else{const f=v.f*Math.pow((v.f2||v.f)/v.f,t/v.d);ph+=f/SR;ph-=Math.floor(ph);
+    x=v.t==='square'?(ph<.5?1:-1)*0.6:v.t==='saw'?(2*ph-1)*0.7:v.t==='tri'?(1-4*Math.abs(ph-.5)):Math.sin(2*Math.PI*ph);}
+   out[s0+i]+=x*env;}});
+ for(let i=0;i<N;i++)out[i]=Math.tanh(out[i]*1.1);return out;}
+function wavURI(samples){const n=samples.length,buf=new ArrayBuffer(44+n*2),d=new DataView(buf);
+ const ws=(o,s)=>{for(let i=0;i<s.length;i++)d.setUint8(o+i,s.charCodeAt(i));};
+ ws(0,'RIFF');d.setUint32(4,36+n*2,true);ws(8,'WAVE');ws(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);
+ d.setUint32(24,SR,true);d.setUint32(28,SR*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);ws(36,'data');d.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++)d.setInt16(44+i*2,Math.max(-1,Math.min(1,samples[i]))*32767,true);
+ const u8=new Uint8Array(buf);let bin='';for(let i=0;i<u8.length;i+=8192)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));
+ return 'data:audio/wav;base64,'+btoa(bin);}
+const T=(f,d,t,v,w,f2)=>({k:'t',f,d,t,v,w,f2}),NZ=(d,v,f,f2,w,bp)=>({k:'n',d,v,f,f2,w,bp});
+const SPECS={
+ tap:[T(700,0.08,'tri',0.35)],
+ roar:[NZ(0.9,0.6,1400,180),T(150,0.9,'saw',0.3,0,60),T(95,0.9,'square',0.15,0.05,50)],
+ roarBig:[NZ(1.3,0.7,1500,160),T(150,1.3,'saw',0.32,0,55),T(95,1.3,'square',0.18,0.05,45)],
+ correct:[523,659,784,1047].map((f,i)=>T(f,0.2,'tri',0.4,i*0.09)).concat([T(1568,0.14,'sine',0.15,0.4),T(2093,0.14,'sine',0.15,0.46)]),
+ wrong:[T(440,0.2,'sine',0.35,0,380),T(330,0.32,'sine',0.35,0.18,262)],
+ whoosh:[NZ(0.45,0.6,300,3500,0,1)],
+ hit:[NZ(0.25,0.8,2500,200),T(160,0.3,'sine',0.7,0,40)],
+ boing:[T(220,0.35,'sine',0.45,0,520),T(520,0.25,'tri',0.2,0.15,300)],
+ magic:[1047,1319,1568,2093,2637].map((f,i)=>T(f,0.28,'sine',0.2,i*0.05)),
+ fanfare:[[523,0],[523,.15],[523,.3],[659,.45],[784,.75],[659,1.0],[784,1.15],[1047,1.4]].flatMap(([f,w])=>[T(f,0.3,'square',0.14,w),T(f*2,0.3,'tri',0.1,w)]),
+ vs:[T(110,0.6,'saw',0.35,0,55),NZ(0.6,0.7,3000,200)]
+};
+const SOUNDS={};
+function getSound(name){if(!SOUNDS[name])SOUNDS[name]={samples:synth(SPECS[name])};return SOUNDS[name];}
+let AC=null,audioMode='まだ',unlocked=false;
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+/* old iOS (<16.4, no audioSession API): Web Audio obeys the silent switch, media <audio> does not -> prefer <audio> there */
+const preferHTML=isIOS&&!('audioSession' in navigator);
+const SILENT_URI=wavURI(new Float32Array(Math.floor(SR*0.1)));
+const POOL=[];let poolI=0;
+function setAudioSession(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';}catch(e){}}
+function ensureAC(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{AC=new C();}catch(e){return null;}}return AC;}
+function unlockAudio(){ /* called synchronously inside touchend / click / keydown */
+ setAudioSession();const c=ensureAC();
+ if(c){if(c.state!=='running'){try{c.resume();}catch(e){}}
+  try{const b=c.createBuffer(1,1,22050);const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);}catch(e){}}
+ if(!unlocked){unlocked=true;
+  if(!POOL.length)for(let i=0;i<6;i++){const a=new Audio();a.preload='auto';a.setAttribute('playsinline','');POOL.push(a);}
+  POOL.forEach(a=>{try{a.src=SILENT_URI;const p=a.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}});
+  if(canSpeak){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='ja-JP';speechSynthesis.speak(u);}catch(e){}}
+ }}
+['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
+function playSound(name){if(!S.sound)return;const snd=getSound(name);const c=AC;
+ if(c&&c.state==='running'&&!preferHTML){try{if(!snd.buf){snd.buf=c.createBuffer(1,snd.samples.length,SR);snd.buf.getChannelData(0).set(snd.samples);}
+  const s=c.createBufferSource();s.buffer=snd.buf;const g=c.createGain();g.gain.value=0.9;s.connect(g).connect(c.destination);s.start();audioMode='Web Audio';return;}catch(e){}}
+ if(c&&c.state!=='running'){try{c.resume();}catch(e){}}
+ try{if(!snd.uri)snd.uri=wavURI(snd.samples);let a=POOL.length?POOL[poolI++%POOL.length]:new Audio();a.src=snd.uri;a.volume=1;const p=a.play();if(p&&p.catch)p.catch(()=>{});audioMode='HTML Audio';}catch(e){}}
+const SND={};Object.keys(SPECS).forEach(k=>SND[k]=()=>playSound(k));
+SND.roar=big=>playSound(big?'roarBig':'roar');
+setAudioSession();
+setTimeout(()=>Object.keys(SPECS).forEach(getSound),50);
+
+/* ===================== よみあげ (speech) ===================== */
+const canSpeak=('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window);
+let jaVoice=null;
+function loadVoices(){if(!canSpeak)return;const v=speechSynthesis.getVoices();jaVoice=v.find(x=>/ja[-_]JP/i.test(x.lang))||v.find(x=>/^ja/i.test(x.lang))||null;}
+if(canSpeak){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+function speak(text,queue){if(!canSpeak||!S.speech||!text)return;try{if(!queue)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/[（）()「」]/g,' ').replace(/[⭐✨🌟🎉]/g,''));u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=0.95;u.pitch=1.15;speechSynthesis.speak(u);}catch(e){}}
+
+/* ===================== エフェクト (effects) ===================== */
+const COLORS=['#ff4f9a','#ffd23f','#3ddcff','#7bff6a','#b07bff','#ff8a3d','#ffffff'];
+function confetti(n,x,y){n=n||80;const W=innerWidth,H=innerHeight;for(let i=0;i<n;i++){const d=document.createElement('div');d.className='conf';
+ const sx=x!=null?x:rnd(0,W),sy=y!=null?y:-20;d.style.left=sx+'px';d.style.top=sy+'px';d.style.background=pick(COLORS);
+ if(Math.random()<.3)d.style.borderRadius='50%';
+ d.style.setProperty('--dx',(x!=null?rnd(-W/2,W/2):rnd(-80,80))+'px');d.style.setProperty('--dy',(x!=null?rnd(-H/3,H/2):rnd(H*0.6,H+60))+'px');
+ d.style.setProperty('--r',rnd(-720,720)+'deg');d.style.setProperty('--t',(rnd(12,26)/10)+'s');document.body.appendChild(d);setTimeout(()=>d.remove(),2800);}}
+function sparkles(x,y,n,set){n=n||14;set=set||['✨','⭐','🌟','💖','💎'];for(let i=0;i<n;i++){const d=document.createElement('div');d.className='spark';d.textContent=pick(set);
+ d.style.left=x+'px';d.style.top=y+'px';const a=Math.random()*Math.PI*2,r=rnd(60,160);d.style.setProperty('--dx',Math.cos(a)*r+'px');d.style.setProperty('--dy',Math.sin(a)*r+'px');
+ d.style.fontSize=rnd(20,40)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1000);}}
+function flash(gold){const f=document.createElement('div');f.className='flash'+(gold?' gold':'');document.body.appendChild(f);setTimeout(()=>f.remove(),500);}
+function anim(el,cls,ms){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),ms||600);}
+function center(el){const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};}
+function fillFloaters(id,set){const c=$(id);if(!c)return;c.innerHTML='';for(let i=0;i<14;i++){const s=document.createElement('span');s.textContent=pick(set);
+ s.style.left=rnd(0,95)+'%';s.style.animationDuration=rnd(7,15)+'s';s.style.animationDelay=(-rnd(0,15))+'s';s.style.fontSize=rnd(22,42)+'px';c.appendChild(s);}}
+
+/* ===================== もんだい を だす (render question) ===================== */
+function choiceLabel(c){return c.t||(c.p?FIGHTERS[c.p].name:'');}
+function renderQ(q,ids,onAnswer){
+ const txt=$(ids.text),note=$(ids.note),pic=$(ids.pic),box=$(ids.choices);
+ txt.innerHTML=q.q+' <button class="speaknow" aria-label="よみあげ">🔈</button>';
+ note.textContent=q.n||'';
+ pic.innerHTML=q.qp?svgPic(q.qp,{sil:!!q.sil}):'';pic.style.display=q.qp?'flex':'none';
+ const hasPics=q.c.some(c=>c.p);
+ box.className='choices'+(hasPics?' pics':'');box.innerHTML='';
+ const order=shuffle(q.c.map((c,i)=>i));
+ const btns=[];
+ order.forEach(i=>{const c=q.c[i];const b=document.createElement('button');b.className='choice'+(q.hide?' hide':'');
+  let inner='';if(c.p)inner+=`<div class="cpic">${svgPic(c.p)}</div><div class="clab">${FIGHTERS[c.p].name}</div>`;
+  else{if(c.e)inner+=`<span class="cemo">${c.e}</span>`;inner+=`<span>${c.t}</span>`;}
+  b.innerHTML=inner;b.dataset.idx=i;box.appendChild(b);btns.push(b);
+  b.addEventListener('click',()=>{if(b.classList.contains('dis'))return;btns.forEach(x=>x.classList.add('dis'));
+   const ok=i===q.a;const right=btns.find(x=>+x.dataset.idx===q.a);right.classList.add('right');box.querySelectorAll('.choice').forEach(x=>x.classList.remove('hide'));
+   if(!ok)b.classList.add('wrong');onAnswer(ok,b,choiceLabel(q.c[q.a]),right);});
+ });
+ const sayText=q.q+'。'+(q.n||'')+(q.hide?'':' '+order.map(i=>choiceLabel(q.c[i])).join('、 それとも、 ')+'？');
+ txt.querySelector('.speaknow').addEventListener('click',e=>{e.stopPropagation();speak(sayText);});
+ speak(sayText);
+}
+function makeDeck(level){return shuffle(Q[level]);}
+/* ===================== クイズ モード ===================== */
+const QUIZ_LEN=10;
+function startQuiz(){clearTimers();S.quiz={deck:makeDeck(S.level).slice(0,QUIZ_LEN),i:0,score:0};show('quiz');nextQuiz();}
+function nextQuiz(){const z=S.quiz;$('qFact').className='fact';$('qNext').className='big b-blue next';
+ if(z.i>=z.deck.length){endQuiz();return;}
+ $('qProg').textContent=`${z.i+1} / ${z.deck.length}`;$('qScore').textContent='⭐ '+z.score;
+ const q=z.deck[z.i];
+ renderQ(q,{text:'qText',note:'qNote',pic:'qPic',choices:'qChoices'},(ok,btn,label,right)=>{
+  const c=center(right);
+  if(ok){z.score++;$('qScore').textContent='⭐ '+z.score;SND.correct();sparkles(c.x,c.y,18);confetti(50,c.x,c.y);flash(true);
+   const praise=pick(['せいかい！ すごい！','やったね！ だいせいかい！','すごーい！ あたり！','てんさい！ せいかい！']);
+   showExplain('qFact',true,label,q,praise);speak(praise+' '+q.x);
+   if(Math.random()<.5)later(()=>SND.roar(),500);
+  }else{SND.wrong();anim($('quiz'),'softshake',500);
+   const m=`おしい！ こたえ は「${label}」だよ。`;showExplain('qFact',false,label,q,'おしい！ だいじょうぶ、つぎ いこう！');speak(m+' '+q.x);}
+  later(()=>{$('qNext').className='big b-blue next show';},500);
+ });}
+function showExplain(id,ok,label,q,head){const f=$(id);
+ head=head||(ok?'せいかい！ すごい！':'おしい！ だいじょうぶ！');
+ f.innerHTML=`<div class="fhead ${ok?'ok':'ng'}">${ok?'⭕':'💡'} ${head}</div><div class="fans">こたえ：<b>${label}</b></div><div class="fx">📖 かいせつ：${q.x}</div>`+
+  (q.m?`<details class="more"><summary>🔎 もっと しりたい（おうちのかたへ）</summary><div>${q.m}</div></details>`:'')+
+  `<button class="speaknow small" aria-label="かいせつ を よむ">🔈</button>`;
+ f.querySelector('.speaknow').addEventListener('click',e=>{e.stopPropagation();speak(q.x);});
+ f.className='fact show';}
+function endQuiz(){const z=S.quiz;show('quizEnd');fillFloaters('floatQ',['⭐','✨','🦕','🦖','🌈','💖']);
+ $('qeHero').innerHTML=svgPic('trike')+svgPic('trex')+svgPic('brachio');$('qeHero').querySelectorAll('svg').forEach(s=>s.classList.add('walk'));
+ $('qeStars').textContent='⭐'.repeat(z.score)+'☆'.repeat(z.deck.length-z.score);
+ const t=z.score===z.deck.length?'ぜんぶ せいかい！ きょうりゅう はかせ だ！':z.score>=z.deck.length*0.6?'すごい！ よく できました！':'がんばったね！ もういっかい やってみよう！';
+ $('qeText').textContent=`${z.deck.length}もん ちゅう ${z.score}もん せいかい！ ${t}`;
+ SND.fanfare();confetti(120);later(()=>confetti(80),700);speak(`${z.score}もん せいかい！ ${t}`);}
+
+/* ===================== バトル モード ===================== */
+function cardHTML(k,withSp){const f=FIGHTERS[k];const pic=f.dino?svgPic(k):`<span class="emo">${f.e}</span>`;
+ return `<div class="fpic">${pic}</div><div class="nm">${f.name}</div>${f.notDino?'<div class="tag">きょうりゅう じゃないよ</div>':''}<div class="st">💪 ${f.str}</div>${withSp?`<div class="sp">✨ ${f.sp}</div>`:''}`;}
+function renderGrouped(gridId,jumpId,keys,withSp,onPick){const g=$(gridId);g.innerHTML='';const j=$(jumpId);if(j)j.innerHTML='';
+ GROUPS.forEach(gr=>{const ks=keys.filter(k=>(FIGHTERS[k].g||'nakama')===gr.id);if(!ks.length)return;
+  const h=document.createElement('div');h.className='ghead';h.id=gridId+'-'+gr.id;h.textContent=gr.label;g.appendChild(h);
+  if(j){const c=document.createElement('button');c.className='jump';c.textContent=gr.label.split(' ')[0]+' '+gr.label.split(' ')[1];c.onclick=()=>{SND.tap();h.scrollIntoView({behavior:'smooth',block:'start'});};j.appendChild(c);}
+  ks.forEach(k=>{const d=document.createElement('button');d.className='card';d.innerHTML=cardHTML(k,withSp);d.addEventListener('click',()=>onPick(k,d));g.appendChild(d);});});}
+function renderPickOp(){renderGrouped('opGrid','opJump',DINO_KEYS,false,(k)=>{const f=FIGHTERS[k];SND.tap();S.opKey=k;speak(f.name+'！ '+f.str);goPickMe();});}
+function goPickOp(){clearTimers();renderDiffRows();show('pickOp');$('pickOp').scrollTop=0;speak('パパ、 ママ、 あいて を えらんでね');}
+function goPickMe(){const o=FIGHTERS[S.opKey];$('meVsInfo').innerHTML=`あいて は <span style="color:#fff27a">${o.name}</span>！`;
+ renderGrouped('meGrid','meJump',ALL_KEYS,true,(k,d)=>{const f=FIGHTERS[k];SND.magic();const c=center(d);sparkles(c.x,c.y,12);S.meKey=k;speak('きみ は '+f.name+'！');later(startVS,450);});
+ show('pickMe');$('pickMe').scrollTop=0;later(()=>speak('きみ は だれ に なる？'),900);}
+function startVS(){clearTimers();const m=FIGHTERS[S.meKey],o=FIGHTERS[S.opKey];
+ $('vsL').innerHTML=S.meKey&&m.dino?svgPic(S.meKey):`<span class="emo ${m.faceLeft?'flipme':''}">${m.e}</span>`;
+ $('vsR').innerHTML=svgPic(S.opKey,{cls:'flip'});$('vsLn').textContent=m.name;$('vsRn').textContent=o.name;
+ show('vs');SND.whoosh();later(()=>{SND.vs();flash();anim($('app'),'shake',500);},800);later(()=>SND.roar(true),1200);
+ later(()=>speak(m.name+' たい '+o.name+'！ バトル スタート！'),1300);later(startBattle,3200);}
+function startBattle(){clearTimers();const L=LEVELS[S.level];
+ S.b={opMax:L.opHp,opHp:L.opHp,meMax:100,meHp:100,deck:makeDeck(S.level),busy:false,over:false};
+ const m=FIGHTERS[S.meKey],o=FIGHTERS[S.opKey];
+ $('bMeName').textContent='きみ：'+m.name;$('bOpName').textContent=o.name;
+ $('fMeBody').innerHTML=m.dino?svgPic(S.meKey):`<span class="emo ${m.faceLeft?'flipme':''}">${m.e}</span>`;
+ $('fOpBody').innerHTML=svgPic(S.opKey,{cls:'flip'});
+ $('fMeBody').className='body';$('fOpBody').className='body';$('fMe').className='fighter me';$('fOp').className='fighter op';$('battle').classList.remove('slowmo','koing','hitstop');document.querySelectorAll('#arena .crown,#arena .piyo').forEach(e=>e.remove());updHp();show('battle');nextTurn(true);}
+function updHp(){const b=S.b;[['bMeHp',b.meHp,b.meMax],['bOpHp',b.opHp,b.opMax]].forEach(([id,v,mx])=>{const p=Math.max(0,v/mx*100);const e=$(id);e.style.width=p+'%';e.className='hpfill'+(p<=25?' low':p<=55?' mid':'');});}
+function setMsg(h){$('bMsg').innerHTML=h;}
+function nextTurn(first){const b=S.b;if(b.over)return;
+ if(!b.deck.length)b.deck=makeDeck(S.level);const q=b.deck.pop();
+ $('bFact').className='fact';$('bNext').className='big b-blue next';$('bqChoices').style.display='';
+ setMsg(first?'クイズ に こたえて こうげき だ！ 💪':pick(['つぎ の もんだい！','さあ、こたえて こうげき だ！','がんばれ！ もんだい だよ！']));
+ renderQ(q,{text:'bqText',note:'bqNote',pic:'bqPic',choices:'bqChoices'},(ok,btn,label,right)=>{
+  const c=center(right);
+  if(ok){SND.correct();sparkles(c.x,c.y,14);confetti(40,c.x,c.y);setMsg('せいかい！ ひっさつわざ だ！ ✨');speak('せいかい！');}
+  else{SND.wrong();setMsg(`おしい！ こたえ は「${label}」だよ`);speak(`おしい！ こたえ は ${label} だよ。`);}
+  later(()=>{$('bqChoices').style.display='none';showExplain('bFact',ok,label,q);
+   if(ok){const dmg=rnd(LEVELS[S.level].meDmg[0],LEVELS[S.level].meDmg[1]);
+    if(S.b.opHp-dmg<=0){S.b.finisher=dmg;setMsg('あと すこし！ さいご の ひっさつわざ だ！ 💥');const n=$('bNext');n.textContent='💥 さいご の ひっさつわざ！';n.className='big b-red next show';}
+    else meAttack(dmg);}
+   else opAttack();},900);
+ });}
+function showNext(){const b=S.b;const n=$('bNext');n.className='big b-blue next';n.textContent=b.over?(b.win?'🏆 けっか を みる ▶':'けっか を みる ▶'):'つぎ の もんだい ▶';n.className='big b-blue next show';}
+function banner(small,big){const d=document.createElement('div');d.className='banner';d.innerHTML=`<span class="in"><span class="small">${small}</span>${big}</span>`;document.body.appendChild(d);setTimeout(()=>d.remove(),1600);}
+function projectile(sym,from,to,cb,dur){dur=dur||0.45;const p=document.createElement('div');p.className='proj';p.textContent=sym;
+ p.style.transition=`left ${dur}s cubic-bezier(.5,0,.8,.6),top ${dur}s ease-in,transform ${dur}s`;
+ p.style.left=(from.x-40)+'px';p.style.top=(from.y-40)+'px';p.style.transform='scale(.5) rotate(0deg)';document.body.appendChild(p);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{p.style.left=(to.x-40)+'px';p.style.top=(to.y-40)+'px';p.style.transform=`scale(${dur>0.6?2.2:1.6}) rotate(${dur>0.6?900:540}deg)`;}));
+ setTimeout(()=>{p.remove();cb&&cb();},dur*1000+30);}
+function dmgNum(el,txt,color,big){const r=el.getBoundingClientRect(),a=$('arena').getBoundingClientRect();const d=document.createElement('div');d.className='dmg'+(big?' big':'');d.textContent=txt;
+ if(color)d.style.textShadow=`0 0 6px ${color},0 4px 0 ${color}`;d.style.left=(r.left-a.left+r.width/2-40)+'px';d.style.top=(r.top-a.top+r.height*0.2)+'px';$('arena').appendChild(d);setTimeout(()=>d.remove(),1150);}
+function ring(el){const r=el.getBoundingClientRect(),a=$('arena').getBoundingClientRect();const d=document.createElement('div');d.className='ring';d.style.left=(r.left-a.left+r.width/2)+'px';d.style.top=(r.top-a.top+r.height/2)+'px';$('arena').appendChild(d);setTimeout(()=>d.remove(),500);}
+function hitStop(ms){const bt=$('battle');bt.classList.add('hitstop');setTimeout(()=>bt.classList.remove('hitstop'),ms);}
+function meAttack(dmg){const b=S.b,m=FIGHTERS[S.meKey];const final=b.opHp-dmg<=0;
+ banner(final?'さいご の ひっさつわざ！':'ひっさつわざ！',m.sp);speak(m.sp+'！',true);SND.whoosh();
+ if(m.dino)later(()=>SND.roar(),150);else later(()=>SND.magic(),150);
+ const me=$('fMeBody'),op=$('fOpBody');const pd=final?1.05:0.45;
+ later(()=>{if(final)$('battle').classList.add('slowmo');anim(me,'lunge-r',560);const f=center(me),t=center(op);
+  [0,90,180].forEach((dl,i)=>later(()=>projectile(i===1?pick(['✨','⭐','💥']):m.fx,f,t,null,pd),dl*(final?1.8:1)));
+ },350);
+ const impact=350+pd*1000+(final?360:180);
+ later(()=>{ring(op);flash(true);SND.hit();
+  if(final){knockout(dmg);return;}
+  hitStop(120);b.opHp=Math.max(0,b.opHp-dmg);
+  later(()=>{anim($('app'),'shake',500);anim(op,'hit',520);dmgNum(op,'-'+dmg);const t=center(op);sparkles(t.x,t.y,16,['💥','⭐','✨',m.fx]);updHp();
+   setMsg(pick(['ドーン！ きいてる！','やったー！ だいせいこう！','すごい こうげき！','かっこいい！']));later(showNext,900);},120);
+ },impact);}
+let koDone=true,koTrail=null;
+function knockout(dmg){const b=S.b,m=FIGHTERS[S.meKey],o=FIGHTERS[S.opKey];const bt=$('battle'),fo=$('fOp'),fm=$('fMe'),op=$('fOpBody');
+ koDone=false;b.over=true;b.win=true;b.opHp=0;
+ hitStop(380);flash();later(()=>flash(true),180);SND.roar(true);anim($('app'),'bigshake',950);
+ dmgNum(op,'-'+dmg,null,true);updHp();bt.classList.add('koing');
+ const ov=document.createElement('div');ov.className='kotext';ov.id='koOverlay';
+ ov.innerHTML=`<div class="kobox"><div class="ko1">K.O.!</div><div class="ko2">やっつけた！</div></div><div class="skip">タップ で つぎへ ▶</div>`;
+ document.body.appendChild(ov);setTimeout(()=>ov.addEventListener('click',finishKO),250);
+ later(()=>{bt.classList.remove('slowmo');const t=center(op);confetti(160);sparkles(t.x,t.y,30,['⭐','💫','✨','🌟']);
+  fo.classList.add('dizzy');const p=document.createElement('div');p.className='piyo';p.textContent='ぴよぴよ〜 💫';
+  p.style.right='8%';p.style.bottom='62%';$('arena').appendChild(p);
+  setMsg(`${o.name} は おそら の かなた へ〜！ やっつけた！ 🎉`);speak('ケーオー！ やっつけた！',true);},380);
+ later(()=>{fo.classList.remove('dizzy');fo.classList.add('flyaway');SND.whoosh();
+  koTrail=setInterval(()=>{const t=center(op);sparkles(t.x,t.y,3,['⭐','💫','✨']);},90);
+  setTimeout(()=>{clearInterval(koTrail);},1500);},1000);
+ later(()=>{SND.fanfare();ov.classList.add('rise');fm.classList.add('victory');const c=document.createElement('div');c.className='crown';c.textContent='👑';fm.appendChild(c);confetti(120);},1300);
+ later(()=>{confetti(100);sparkles(innerWidth/2,innerHeight/3,24);},2300);
+ later(finishKO,4000);}
+function finishKO(){if(koDone)return;koDone=true;clearInterval(koTrail);const ov=$('koOverlay');if(ov)ov.remove();
+ $('battle').classList.remove('koing','slowmo','hitstop');result(true);}
+function opAttack(){const b=S.b,o=FIGHTERS[S.opKey],L=LEVELS[S.level];if(b.over)return;
+ setMsg(`${o.name} の こうげき！`);const me=$('fMeBody'),op=$('fOpBody');SND.roar();anim(op,'lunge-l',560);
+ later(()=>{projectile('💨',center(op),center(me),()=>{SND.boing();anim(me,'softshake',500);anim($('battle'),'softshake',500);
+  b.meHp=Math.max(0,b.meHp-L.opDmg);updHp();dmgNum(me,'ぽよん！','#7b8cff');
+  if(b.meHp<=0){b.over=true;b.win=false;setMsg('あっ、つかれちゃった… でも よく がんばった！');later(showNext,900);}
+  else{setMsg(pick(['ぽよーん！ へっちゃら！ つぎ は できるよ！','だいじょうぶ！ まだまだ いける！','ふんばれ！ つぎ こそ ひっさつわざ だ！']));later(showNext,700);}
+ });},350);}
+function result(win){clearTimers();const m=FIGHTERS[S.meKey],o=FIGHTERS[S.opKey];show('result');
+ const pic=m.dino?svgPic(S.meKey):`<span class="emo" style="font-size:clamp(100px,30vw,180px)">${m.e}</span>`;
+ $('rPic').innerHTML=pic;const sv=$('rPic').querySelector('svg');if(sv){sv.style.width='100%';sv.style.height='100%';}
+ if(win){$('rTitle').textContent='きみ の かち！🏆';$('rText').innerHTML=`${m.name} の<br>「${m.sp}」で かったよ！ すごーい！`;
+  fillFloaters('floatR',['⭐','✨','🎉','🏆','💖','🌈','🦖']);SND.fanfare();confetti(140);later(()=>confetti(100),800);later(()=>confetti(80),1600);flash(true);
+  speak(`きみ の かち！ ${m.name} の ${m.sp} で かったよ！ すごーい！`);}
+ else{$('rTitle').textContent='おしかった！';$('rText').innerHTML=`${o.name} も つよかったね！<br>つぎ は きっと かてるよ！ 💪`;
+  fillFloaters('floatR',['⭐','✨','💪','🌈']);SND.magic();confetti(40);speak(`おしかった！ ${o.name} も つよかったね！ つぎ は きっと かてるよ！`);}}
+
+/* ===================== はじめ (init) ===================== */
+function renderDiffRows(){document.querySelectorAll('.diffrow').forEach(r=>{r.innerHTML='';Object.keys(LEVELS).forEach(k=>{const b=document.createElement('button');b.className='chip'+(S.level===k?' on':'');
+ b.textContent=LEVELS[k].stars+' '+LEVELS[k].label;b.addEventListener('click',()=>{S.level=k;save();SND.tap();speak(LEVELS[k].label);renderDiffRows();});r.appendChild(b);});});}
+function renderToggles(){$('tgSound').textContent='🔊 おと：'+(S.sound?'オン':'オフ');$('tgSound').classList.toggle('off',!S.sound);
+ $('tgSpeech').textContent='🗣️ よみあげ：'+(S.speech?'オン':'オフ');$('tgSpeech').classList.toggle('off',!S.speech);if(!canSpeak)$('tgSpeech').style.display='none';}
+function updSoundStatus(){const st=AC?AC.state:'なし';$('soundStatus').textContent=`おとテスト：Web Audio=${st}／さいせい=${audioMode}／よみあげ=${canSpeak?(S.speech?(jaVoice?'にほんごOK':'にほんごの こえ なし?'):'オフ'):'つかえません'}`;}
+function goHome(){clearTimers();koDone=true;clearInterval(koTrail);{const ov=$('koOverlay');if(ov)ov.remove();}$('battle').classList.remove('koing','slowmo','hitstop');if(canSpeak)try{speechSynthesis.cancel();}catch(e){}renderDiffRows();show('title');}
+function init(){
+ $('heroRow').innerHTML=svgPic('trike')+svgPic('trex')+svgPic('brachio');$('heroRow').querySelectorAll('svg').forEach(s=>s.classList.add('walk'));
+ fillFloaters('floatT',['✨','⭐','🦕','🦖','🌈','💖','🌋','🥚']);
+ renderDiffRows();renderToggles();renderPickOp();
+ $('btnQuiz').onclick=()=>{SND.tap();startQuiz();};
+ $('btnBattle').onclick=()=>{SND.tap();goPickOp();};
+ $('tgSound').onclick=()=>{S.sound=!S.sound;save();renderToggles();SND.tap();};
+ $('tgSpeech').onclick=()=>{S.speech=!S.speech;save();renderToggles();SND.tap();if(S.speech)speak('よみあげ オン！');else if(canSpeak)speechSynthesis.cancel();};
+ $('btnRoar').onclick=()=>{SND.roar(true);flash();anim($('app'),'shake',500);anim($('heroRow'),'softshake',500);};
+ $('qNext').onclick=()=>{SND.tap();S.quiz.i++;nextQuiz();};
+ $('qeAgain').onclick=()=>{SND.tap();startQuiz();};
+ $('qeBattle').onclick=()=>{SND.tap();goPickOp();};
+ $('opRandom').onclick=()=>{SND.magic();S.opKey=pick(DINO_KEYS);speak(FIGHTERS[S.opKey].name+'！');goPickMe();};
+ $('backOp').onclick=()=>{SND.tap();goPickOp();};
+ $('vs').onclick=()=>{if($('vs').classList.contains('active'))startBattle();};
+ $('bNext').onclick=()=>{SND.tap();const b=S.b;if(!b)return;$('bNext').className='big b-blue next';if(b.finisher){const d=b.finisher;b.finisher=0;meAttack(d);return;}if(b.over)result(b.win);else nextTurn();};
+ $('btnSoundTest').onclick=()=>{unlockAudio();SND.correct();later(()=>SND.roar(true),700);speak('おと の テスト だよ。 ガオー！ きこえたかな？');later(updSoundStatus,400);later(updSoundStatus,1500);};
+ $('rAgain').onclick=()=>{SND.tap();startVS();};
+ $('rNew').onclick=()=>{SND.tap();goPickOp();};
+ document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>{SND.tap();goHome();}));
+ document.addEventListener('dblclick',e=>e.preventDefault());
+}
+init();
+</script>
+</body>
+</html>
