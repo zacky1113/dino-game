@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>きょうりゅう サイコロ</title>
+<style>
+:root{--bg:#fff7e6;--card:#fff;--accent:#ff8a3d;--accent2:#4caf7d;--ink:#4a3b2a;--soft:#ffe2b8;--hl:#fff27a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);min-height:100vh}
+button{font:inherit;color:inherit;border:none;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.96)}
+input{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:8px;padding:10px 12px;flex-wrap:wrap}
+header h1{font-size:22px;margin:0;flex:1;white-space:nowrap}
+.hbtn{background:#fff;border-radius:999px;padding:8px 12px;font-size:18px;box-shadow:0 2px 0 #e6c99a;min-height:44px}
+.hbtn.off{opacity:.4}
+nav.tabs{display:flex;gap:6px;padding:0 10px 8px;overflow-x:auto;flex-wrap:wrap}
+nav.tabs button{flex:1 1 auto;background:#fff;border-radius:16px 16px 0 0;padding:10px 12px;font-size:16px;font-weight:bold;box-shadow:inset 0 -3px 0 #f0d6ae;min-height:50px}
+nav.tabs button.on{background:var(--accent);color:#fff;box-shadow:none}
+main{padding:6px 10px 30px}
+.view{display:none}.view.on{display:block}
+.layout{display:grid;grid-template-columns:1fr;gap:12px}
+.side{display:none}
+@media (min-width:760px){ .layout{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)} .side{display:block} #tabSummary{display:none} }
+@media (orientation:landscape) and (max-height:520px) and (min-width:640px){ .layout{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)} .side{display:block} #tabSummary{display:none} }
+.panel{background:var(--card);border-radius:22px;padding:12px;box-shadow:0 4px 0 #efd4a8}
+.panel h2{margin:2px 0 10px;font-size:20px}
+.muted{color:#8a7458;font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--soft);border-radius:18px;padding:12px 16px;font-size:18px;font-weight:bold;box-shadow:0 4px 0 #e0b67a;min-height:56px;text-align:center}
+.btn.primary{background:var(--accent);color:#fff;box-shadow:0 5px 0 #d9671f}
+.btn.green{background:var(--accent2);color:#fff;box-shadow:0 5px 0 #358a5f}
+.btn.gray{background:#eee3d0;box-shadow:0 4px 0 #d3c2a6}
+.btn.big{font-size:30px;min-height:92px;width:100%;border-radius:26px;flex-direction:column}
+.btn.wide{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.quick2{background:linear-gradient(135deg,#ffd27a,#ffab5e);border-radius:26px;padding:12px;margin-bottom:12px;box-shadow:0 5px 0 #e08a3a}
+.quick2 .btn.big{background:#fff;color:#d9531e;box-shadow:0 6px 0 #c94c1a}
+.quick2 .inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.quick2 input{width:100%;border:3px solid #fff;border-radius:14px;padding:10px;font-size:18px;background:#fffdf7;min-height:48px}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.qcard{background:#fff;border-radius:18px;padding:12px 8px 10px;text-align:center;box-shadow:0 4px 0 #e7c99b;border:3px solid #ffe2b8;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative}
+.qcard .ic{font-size:36px;line-height:1}
+.qcard .nm{font-size:16px;font-weight:bold;line-height:1.25}
+.qcard .op{font-size:13px;color:#8a7458;line-height:1.25}
+.qcard.done{border-color:var(--accent2);background:#f1fbf5}
+.qcard .res{position:absolute;top:-9px;right:-4px;background:var(--accent2);color:#fff;border-radius:999px;padding:2px 8px;font-size:13px;font-weight:bold;max-width:95%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qcard.dad{border-color:#ffc34d}
+.sect{margin:14px 0 8px;font-size:17px;font-weight:bold}
+.overlay{position:fixed;inset:0;background:rgba(70,45,20,.45);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:10px}
+.overlay.on{display:flex}
+.sheet{background:var(--bg);border-radius:26px;width:min(680px,100%);padding:14px;margin:auto 0;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.sheet .top{display:flex;align-items:center;gap:8px}
+.sheet .top h2{flex:1;margin:0;font-size:22px;text-align:center}
+.x{background:#fff;border-radius:50%;width:48px;height:48px;font-size:24px;box-shadow:0 3px 0 #e0c49a;flex:none}
+.map{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.mrow{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:8px 10px;border:4px solid #ffe2b8;transition:all .3s}
+.mrow.win{border-color:#ff9f1c;background:var(--hl);transform:scale(1.03);box-shadow:0 0 0 6px rgba(255,200,60,.35)}
+.mrow .faces{display:flex;gap:6px;flex-wrap:wrap}
+.mrow .arrow{font-size:22px}
+.mrow .opt{flex:1;display:flex;align-items:center;gap:8px;font-size:24px;font-weight:bold;line-height:1.2;word-break:normal;overflow-wrap:anywhere}
+.mrow .opt .oi{font-size:34px;flex:none}
+.mrow .two{font-size:12px;background:#ffd27a;border-radius:8px;padding:2px 6px;white-space:nowrap}
+.die2d{width:46px;height:46px;border-radius:9px;background:#fff;border:3px solid #444;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:5px;gap:1px;position:relative;flex:none}
+.die2d.edit{cursor:pointer;border-color:#ff8a3d;border-style:dashed}
+.die2d i{background:#333;border-radius:50%;width:72%;height:72%;align-self:center;justify-self:center;visibility:hidden}
+.die2d i.on{visibility:visible}
+.die2d .fn{position:absolute;right:-5px;bottom:-8px;font-size:12px;background:#444;color:#fff;border-radius:6px;padding:0 4px}
+.stage{display:flex;justify-content:center;align-items:center;height:180px;perspective:700px;margin:4px 0}
+.cube{width:116px;height:116px;position:relative;transform-style:preserve-3d;transition:transform 1.3s cubic-bezier(.2,.8,.25,1.05)}
+.face{position:absolute;width:116px;height:116px;background:#fff;border:4px solid #3b3b3b;border-radius:18px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:14px;box-shadow:inset 0 0 14px rgba(0,0,0,.08);backface-visibility:hidden}
+.face i{background:#2d2d2d;border-radius:50%;width:68%;height:68%;align-self:center;justify-self:center;visibility:hidden}
+.face i.on{visibility:visible}
+.face.f1{transform:translateZ(58px)}
+.face.f6{transform:rotateY(180deg) translateZ(58px)}
+.face.f2{transform:rotateX(90deg) translateZ(58px)}
+.face.f5{transform:rotateX(-90deg) translateZ(58px)}
+.face.f3{transform:rotateY(90deg) translateZ(58px)}
+.face.f4{transform:rotateY(-90deg) translateZ(58px)}
+.result{text-align:center;min-height:36px}
+.result .big{font-size:38px;font-weight:bold;animation:pop .5s;line-height:1.2}
+.result .sub{font-size:20px;font-weight:bold}
+@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.rollbtns{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+.small-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.small-actions .btn{font-size:15px;min-height:46px;padding:8px 12px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:90}
+.spname{font-size:22px;font-weight:bold;text-align:center;margin:4px 0}
+.spname small{display:block;font-size:13px;color:#8a7458;font-weight:normal}
+.dinosvg{width:100%;height:auto;display:block;border-radius:18px}
+.results{list-style:none;padding:0;margin:10px 0;display:flex;flex-direction:column;gap:6px}
+.results li{display:flex;align-items:center;gap:8px;background:#fffaf0;border-radius:14px;padding:6px 10px;font-size:17px;border:2px solid #f3dfbf}
+.results li .ic{font-size:26px;flex:none}
+.results li .q{flex:1;color:#7a6549;font-size:14px;min-width:0}
+.results li .a{font-weight:bold;font-size:19px}
+.results li button{background:#eee3d0;border-radius:10px;padding:6px 8px;font-size:14px;min-height:38px}
+.results.redo li{cursor:pointer;border:2px dashed #ff8a3d}
+.dname{text-align:center;font-size:22px;font-weight:bold;color:#d9531e;margin:6px 0;min-height:28px}
+.sumbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sumbtns .btn{font-size:16px;padding:10px 8px}
+.sumbtns .full{grid-column:1/-1}
+.spgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.spcard{background:#fff;border-radius:16px;padding:8px 4px;text-align:center;box-shadow:0 3px 0 #e7c99b;border:3px solid #ffe2b8;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.spcard.on{border-color:var(--accent2);background:#f1fbf5}
+.spcard .e{font-size:30px}
+.spcard .n{font-size:15px;font-weight:bold;line-height:1.2}
+.tag{font-size:11px;background:#d8ecff;color:#245a8a;border-radius:6px;padding:1px 5px;display:inline-block}
+.roulette{background:#fff;border-radius:22px;padding:14px;text-align:center;border:4px dashed #ffb45e;margin:10px 0;min-height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.roulette .rn{font-size:32px;font-weight:bold;min-height:46px}
+.roulette .re{font-size:60px;line-height:1}
+.roulette.reveal .rn,.roulette.reveal .re{animation:pop .6s}
+.field{width:100%;border:3px solid #f0d6ae;border-radius:14px;padding:10px;font-size:18px;min-height:50px;background:#fffdf7}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip{background:#fff;border:3px solid #ffd27a;border-radius:999px;padding:8px 14px;font-size:17px;font-weight:bold;min-height:46px}
+.optlist{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.optlist .oi-row{display:flex;gap:6px;align-items:center}
+.optlist .num{width:30px;text-align:center;font-weight:bold}
+.optlist input{flex:1;min-width:0}
+.optlist .rm{background:#eee3d0;border-radius:12px;width:46px;height:46px;font-size:20px;flex:none}
+.saved{display:flex;gap:6px;flex-wrap:wrap}
+.saved button{background:#fff;border:2px solid #cfe8d8;border-radius:12px;padding:6px 10px;font-size:15px;min-height:40px}
+.dialog{background:#fff;border-radius:22px;padding:18px;width:min(420px,100%);margin:auto;text-align:center}
+.dialog p{font-size:20px;font-weight:bold}
+#full{position:fixed;inset:0;background:#fffdf5;z-index:80;display:none;flex-direction:column;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
+#full.on{display:flex}
+#full .fh{display:flex;align-items:center;gap:8px;padding:6px}
+#full .fh .t{flex:1;text-align:center;font-size:22px;font-weight:bold}
+#full .fb{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+#full svg{max-width:100%;max-height:100%;height:100%;width:auto}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#4a3b2a;color:#fff;padding:10px 18px;border-radius:999px;font-size:17px;z-index:95;display:none}
+.rollall-box{position:fixed;left:50%;top:12px;transform:translateX(-50%);background:#fff;border-radius:18px;padding:8px 14px;z-index:85;box-shadow:0 4px 14px rgba(0,0,0,.2);font-size:18px;font-weight:bold;display:none;align-items:center;gap:10px;max-width:95vw}
+.rollall-box.on{display:flex}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎲 きょうりゅう サイコロ</h1>
+  <button class="hbtn" id="tSound" aria-label="おと">🔊</button>
+  <button class="hbtn" id="tVoice" aria-label="こえ">🗣️</button>
+  <button class="hbtn" id="sndTest">🔔 おとテスト</button>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-v="species">🦕 どの きょうりゅう？</button>
+  <button data-v="pose" class="on">❓ どうなってる？</button>
+  <button data-v="parts">🧩 パーツ</button>
+  <button data-v="free">✏️ じゆう しつもん</button>
+  <button data-v="summary" id="tabSummary">📋 きょうの きょうりゅう</button>
+</nav>
+<main>
+  <div class="layout">
+    <div>
+      <section class="view" id="v-species">
+        <div class="panel">
+          <h2>どの きょうりゅう を かく？</h2>
+          <div class="row">
+            <button class="btn primary" id="spRandom" style="flex:1">🎲 サイコロ で きめる</button>
+            <button class="btn gray" id="spSkip">スキップ ▶</button>
+          </div>
+          <div class="roulette" id="roulette"><div class="re" id="rEmoji">🦕</div><div class="rn" id="rName">？？？</div><div id="rTag"></div></div>
+          <div class="sect">👆 じぶん で えらぶ</div>
+          <div class="spgrid" id="spGrid"></div>
+          <div class="sect">📖 すきな なまえ を かく</div>
+          <div class="row"><input class="field" id="spFree" placeholder="ほん の きょうりゅう の なまえ" maxlength="20" style="flex:1;min-width:160px"><button class="btn green" id="spFreeOk">けってい</button></div>
+        </div>
+      </section>
+      <section class="view on" id="v-pose">
+        <div class="quick2">
+          <button class="btn big" id="quick2"><span>🎲 2つ に わける！</span><span style="font-size:16px">1〜3 と 4〜6 で すぐ ふるよ</span></button>
+          <div class="inputs">
+            <input id="q2a" placeholder="1〜3：◯（かいてもOK）" maxlength="14">
+            <input id="q2b" placeholder="4〜6：✖︎（かいてもOK）" maxlength="14">
+          </div>
+        </div>
+        <div class="panel">
+          <h2>❓ 〇〇は どうなってる？</h2>
+          <div class="qgrid" id="poseGrid"></div>
+          <div class="sect">🌈 おはなし・ようす</div>
+          <div class="qgrid" id="storyGrid"></div>
+        </div>
+      </section>
+      <section class="view" id="v-parts">
+        <div class="panel">
+          <h2>🧩 パーツ を きめる</h2>
+          <div class="qgrid" id="partsGrid"></div>
+        </div>
+      </section>
+      <section class="view" id="v-free">
+        <div class="panel">
+          <h2>✏️ じゆう しつもん</h2>
+          <input class="field" id="fQ" placeholder="しつもん（かかなくてもOK）例：め は ◯？ ✖︎？" maxlength="40">
+          <div class="sect">よく つかう セット</div>
+          <div class="chips" id="presets"></div>
+          <div class="sect">こたえ（2〜6こ）</div>
+          <div class="optlist" id="optList"></div>
+          <div class="row">
+            <input class="field" id="fNew" placeholder="こたえ を かいて「＋」" maxlength="14" style="flex:1;min-width:140px">
+            <button class="btn" id="fAdd">＋ たす</button>
+          </div>
+          <div class="row" style="margin-top:10px"><button class="btn primary wide" id="fGo">🎲 わりあて を みる</button></div>
+          <div class="sect">💾 おぼえた しつもん</div>
+          <div class="saved" id="saved"></div>
+        </div>
+      </section>
+      <section class="view" id="v-summary"><div id="sumMobile"></div></section>
+    </div>
+    <aside class="side" id="sumSide"></aside>
+  </div>
+</main>
+
+<template id="sumTpl">
+  <div class="panel summary">
+    <div class="spname sum-species"></div>
+    <svg class="dinosvg sum-svg" viewBox="0 0 400 300" role="img" aria-label="きょうりゅう の え"></svg>
+    <div class="dname sum-dname"></div>
+    <div class="sumbtns">
+      <button class="btn primary full sum-big">🔍 えを おおきく みる</button>
+      <button class="btn green sum-all">⚡ ぜんぶ いっきに きめる</button>
+      <button class="btn sum-redo">🔁 1こ やりなおし</button>
+      <button class="btn sum-name">🏷️ なまえ を つける</button>
+      <button class="btn gray sum-new">🆕 あたらしい きょうりゅう</button>
+    </div>
+    <div class="muted sum-hint" style="display:none;margin-top:6px">やりなおしたい ものを タップしてね</div>
+    <ul class="results sum-list"></ul>
+  </div>
+</template>
+
+<div class="overlay" id="rollOv">
+  <div class="sheet" id="sheet">
+    <div class="top"><span style="width:48px"></span><h2 id="rTitle"></h2><button class="x" id="rClose" aria-label="とじる">✕</button></div>
+    <div class="stage"><div class="cube" id="cube"></div></div>
+    <div class="result" id="rResult"></div>
+    <div class="map" id="rMap"></div>
+    <div class="rollbtns"><button class="btn primary big" id="rRoll"><span>🎲 ふる！</span></button></div>
+    <div class="small-actions">
+      <button class="btn" id="rShuffle">🔀 わりあて を かえる</button>
+      <button class="btn" id="rEdit">✏️ め を かえる</button>
+      <button class="btn green" id="rSave" style="display:none">💾 この しつもん を おぼえる</button>
+    </div>
+    <div class="muted" id="rEditHint" style="display:none;text-align:center">サイコロの め を タップ すると、こたえ が かわるよ</div>
+  </div>
+</div>
+
+<div id="full"><div class="fh"><span style="width:48px"></span><div class="t" id="fullTitle"></div><button class="x" id="fullClose" aria-label="とじる">✕</button></div><div class="fb" id="fullBody"></div></div>
+<div class="overlay" id="dlgOv"><div class="dialog"><p id="dlgText"></p><div class="row" style="justify-content:center"><button class="btn gray" id="dlgNo">やめる</button><button class="btn primary" id="dlgYes">はい</button></div></div></div>
+<div class="rollall-box" id="raBox"><span id="raText"></span><button class="btn gray" id="raStop" style="min-height:40px;padding:4px 10px">■ ストップ</button></div>
+<canvas id="fx"></canvas>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* =====================================================================
+   データ：しつもん の リスト
+   ★ あたらしい しつもん は この QUESTIONS に 1つ たす だけ で OK。
+   - group: "pose"（どうなってる？）/ "story"（おはなし）/ "part"（パーツ）
+   - dad: true … パパが くれた しつもん（いちばん うえ に でる）
+   - options の じゅんばん が そのまま サイコロの め の じゅんばん
+     （2たく なら options[0] が 1〜3、options[1] が 4〜6）
+   - options: { t: ひょうじ, i: えもじ, k: え の ため の キー }
+   ===================================================================== */
+var QUESTIONS = [
+  /* ---- パパが くれた しつもん（この じゅんばん・この め の わりあて） ---- */
+  { id:"alive", group:"pose", dad:true, icon:"💀", q:"しんでる？ しんでない？",
+    options:[{t:"しんでる", i:"💀", k:"dead", next:["deadWhy"]}, {t:"いきてる", i:"😊", k:"alive"}] },
+  { id:"horn", group:"pose", dad:true, icon:"🦏", q:"つの は どうなってる？",
+    options:[{t:"おれてる", i:"💔", k:"hornBroken", next:["hornHow"]}, {t:"おれてない", i:"✨", k:"hornOk"}] },
+  { id:"neck", group:"pose", dad:true, icon:"🦒", q:"くび は どうなってる？",
+    options:[{t:"のばしてる", i:"📏", k:"neckLong"}, {t:"まげてる", i:"🌙", k:"neckBent"}] },
+  { id:"frontleg", group:"pose", dad:true, icon:"🦵", q:"あし は どうなってる？",
+    options:[{t:"まえあし を あげてる", i:"🙌", k:"armsUp"}, {t:"あげてない", i:"⬇️", k:"armsDown"}] },
+  { id:"tail", group:"pose", dad:true, icon:"〰️", q:"しっぽ は どうなってる？",
+    options:[{t:"まげてる", i:"🌙", k:"tailBent"}, {t:"のばしてる", i:"📏", k:"tailStraight"}] },
+  { id:"body", group:"pose", dad:true, icon:"🟤", q:"からだ は どうなってる？",
+    options:[{t:"よごれてる", i:"🟤", k:"dirty"}, {t:"よごれてない", i:"✨", k:"clean"}] },
+  { id:"mouth", group:"pose", dad:true, icon:"👄", q:"くち は どうなってる？",
+    options:[{t:"あけてる", i:"😮", k:"mouthOpen", next:["mouthWhat"]}, {t:"とじてる", i:"😶", k:"mouthClosed"}] },
+  { id:"fight", group:"pose", dad:true, icon:"💥", q:"たたかってる？ たたかってない？",
+    options:[{t:"たたかってる", i:"💥", k:"fight", next:["fightWho","fightWin"]}, {t:"たたかってない", i:"🕊️", k:"nofight"}] },
+  { id:"face", group:"pose", dad:true, icon:"😢", q:"かお は どうなってる？",
+    options:[{t:"ないてる", i:"😢", k:"crying"}, {t:"ないてない", i:"🙂", k:"notCrying"}] },
+
+  /* ---- おなじ かたち の しつもん ---- */
+  { id:"eyes", group:"pose", icon:"👀", q:"め は どうなってる？",
+    options:[{t:"あけてる", i:"👀", k:"eyesOpen"}, {t:"とじてる", i:"😌", k:"eyesClosed"}] },
+  { id:"head", group:"pose", icon:"🙂", q:"あたま は どうなってる？",
+    options:[{t:"あげてる", i:"⬆️", k:"headUp"}, {t:"さげてる", i:"⬇️", k:"headDown"}] },
+  { id:"wings", group:"pose", icon:"🪽", q:"はね は どうなってる？",
+    options:[{t:"ひろげてる", i:"🦅", k:"wingsOpen"}, {t:"たたんでる", i:"📁", k:"wingsClosed"}] },
+  { id:"spikes", group:"pose", icon:"🔺", q:"せなかの とげ は どうなってる？",
+    options:[{t:"たってる", i:"🔺", k:"spikesUp"}, {t:"ねてる", i:"😴", k:"spikesDown"}] },
+  { id:"stand", group:"pose", icon:"🧍", q:"たってる？ ねころんでる？",
+    options:[{t:"たってる", i:"🧍", k:"standing"}, {t:"ねころんでる", i:"🛌", k:"lying"}] },
+  { id:"move", group:"pose", icon:"💨", q:"うごいてる？ とまってる？",
+    options:[{t:"うごいてる", i:"💨", k:"moving"}, {t:"とまってる", i:"🛑", k:"stopped"}] },
+  { id:"dir", group:"pose", icon:"↔️", q:"むき は どうなってる？",
+    options:[{t:"みぎ", i:"➡️", k:"faceRight"}, {t:"ひだり", i:"⬅️", k:"faceLeft"}] },
+  { id:"teeth", group:"pose", icon:"🦷", q:"は は どうなってる？",
+    options:[{t:"おれてる", i:"💔", k:"teethBroken"}, {t:"おれてない", i:"🦷", k:"teethOk"}] },
+  { id:"hurt", group:"pose", icon:"🩹", q:"けが してる？ してない？",
+    options:[{t:"けが してる", i:"🩹", k:"hurt", next:["hurtHow"]}, {t:"けが してない", i:"💪", k:"unhurt"}] },
+
+  /* ---- おはなし・ようす ---- */
+  { id:"mood", group:"story", icon:"😡", q:"おこってる？ ごきげん？",
+    options:[{t:"おこってる", i:"😡", k:"angry"}, {t:"ごきげん", i:"😄", k:"happy"}] },
+  { id:"age", group:"story", icon:"👶", q:"なんさい くらい？",
+    options:[{t:"あかちゃん", i:"👶", k:"baby"}, {t:"おとな", i:"🦖", k:"adult"}, {t:"おじいさん", i:"👴", k:"grandpa"}] },
+  { id:"sleep", group:"story", icon:"💤", q:"ねてる？ おきてる？",
+    options:[{t:"ねてる", i:"💤", k:"sleeping"}, {t:"おきてる", i:"⏰", k:"awake"}] },
+  { id:"hungry", group:"story", icon:"🍖", q:"おなか は どうなってる？",
+    options:[{t:"おなか すいてる", i:"🤤", k:"hungry"}, {t:"いっぱい", i:"😋", k:"full"}] },
+  { id:"friends", group:"story", icon:"👫", q:"ひとり？ なかま と いっしょ？",
+    options:[{t:"なかま と いっしょ", i:"👫", k:"friends"}, {t:"ひとり", i:"☝️", k:"alone"}] },
+  { id:"play", group:"story", icon:"⚽", q:"あそんでる？ あそんでない？",
+    options:[{t:"あそんでる", i:"⚽", k:"playing"}, {t:"あそんでない", i:"😐", k:"notplaying"}] },
+  { id:"cry", group:"story", icon:"📣", q:"なきごえ は？",
+    options:[{t:"ガオー", i:"📣", k:"roar"}, {t:"キュー", i:"🐤", k:"kyuu"}, {t:"グルル", i:"😾", k:"gururu"}] },
+  { id:"fire", group:"story", icon:"🔥", q:"ひ を ふく？ ふかない？",
+    options:[{t:"ひ を ふく", i:"🔥", k:"fire"}, {t:"ふかない", i:"🚫", k:"nofire"}] },
+
+  /* ---- パーツ ---- */
+  { id:"p_eyes", group:"part", icon:"👁️", q:"め",
+    options:[{t:"◯ まる", i:"◯", s:"まる", k:"eyeMaru"}, {t:"✖︎ ばつ", i:"✖︎", s:"ばつ", k:"eyeBatsu"}, {t:"★ ほし", i:"⭐", s:"ほし", k:"eyeStar"}, {t:"♡ ハート", i:"💗", s:"ハート", k:"eyeHeart"}] },
+  { id:"p_mouth", group:"part", icon:"👄", q:"くち の かたち",
+    options:[{t:"にっこり", i:"🙂", k:"mSmile"}, {t:"がおー", i:"😮", k:"mouthOpen"}, {t:"へのじ", i:"🙁", k:"mFrown"}] },
+  { id:"p_teeth", group:"part", icon:"🦷", q:"は（きば）",
+    options:[{t:"するどい は", i:"🦷", k:"teethSharp"}, {t:"ちいさい は", i:"😁", k:"teethSmall"}, {t:"は なし", i:"🚫", k:"teethNone"}] },
+  { id:"p_horn", group:"part", icon:"🦏", q:"つの",
+    options:[{t:"つの なし", i:"🚫", k:"hornNone"}, {t:"つの 1ぽん", i:"1️⃣", k:"horn1"}, {t:"つの 2ほん", i:"2️⃣", k:"horn2"}, {t:"つの 3ぼん", i:"3️⃣", k:"horn3"}] },
+  { id:"p_crest", group:"part", icon:"🎀", q:"とさか",
+    options:[{t:"とさか あり", i:"🎀", k:"crest"}, {t:"とさか なし", i:"🚫", k:"crestNone"}, {t:"ながい とさか", i:"📯", k:"crestLong"}] },
+  { id:"p_back", group:"part", icon:"🔺", q:"せなか",
+    options:[{t:"とげ", i:"🔺", k:"backSpikes"}, {t:"いた（プレート）", i:"🔷", k:"backPlates"}, {t:"ほね の ほ", i:"⛵", s:"ほねのほ", k:"backSail"}, {t:"よろい", i:"🛡️", k:"backArmor"}, {t:"なにも なし", i:"🚫", k:"backNone"}] },
+  { id:"p_tail", group:"part", icon:"〰️", q:"しっぽ の かたち",
+    options:[{t:"ながい しっぽ", i:"📏", k:"tailLong"}, {t:"みじかい しっぽ", i:"🤏", k:"tailShort"}, {t:"とげ の しっぽ", i:"🔱", k:"tailSpikes"}, {t:"ハンマー の しっぽ", i:"🔨", k:"tailClub"}] },
+  { id:"p_legs", group:"part", icon:"🦵", q:"あし の かず",
+    options:[{t:"2ほん", i:"✌️", k:"legs2"}, {t:"4ほん", i:"🐾", k:"legs4"}] },
+  { id:"p_claws", group:"part", icon:"💅", q:"て・つめ",
+    options:[{t:"するどい つめ", i:"🔪", s:"するどい つめ", k:"clawSharp"}, {t:"おおきい つめ", i:"🪝", k:"clawBig"}, {t:"ちいさい て", i:"✋", k:"clawSmall"}] },
+  { id:"p_wings", group:"part", icon:"🪽", q:"はね",
+    options:[{t:"はね あり", i:"🪽", k:"wings"}, {t:"はね なし", i:"🚫", k:"wingsNone"}, {t:"おおきい はね", i:"🦅", k:"wingsBig"}] },
+  { id:"p_color", group:"part", icon:"🎨", q:"いろ",
+    options:[{t:"あか", i:"🔴", k:"cRed"}, {t:"あお", i:"🔵", k:"cBlue"}, {t:"みどり", i:"🟢", k:"cGreen"}, {t:"きいろ", i:"🟡", k:"cYellow"}, {t:"むらさき", i:"🟣", k:"cPurple"}, {t:"オレンジ", i:"🟠", k:"cOrange"}] },
+  { id:"p_pattern", group:"part", icon:"🦓", q:"もよう",
+    options:[{t:"しましま", i:"🦓", k:"patStripe"}, {t:"みずたま", i:"⚪", k:"patDot"}, {t:"もよう なし", i:"🚫", k:"patNone"}, {t:"ハート", i:"💗", k:"patHeart"}, {t:"ほし", i:"⭐", k:"patStar"}] },
+  { id:"p_size", group:"part", icon:"📐", q:"おおきさ",
+    options:[{t:"ちっちゃい", i:"🐁", k:"sizeSmall"}, {t:"ふつう", i:"🐕", k:"sizeMid"}, {t:"おおきい", i:"🐘", k:"sizeBig"}, {t:"とっても おおきい", i:"🏔️", k:"sizeHuge"}] },
+  { id:"p_food", group:"part", icon:"🍖", q:"たべもの",
+    options:[{t:"にく", i:"🍖", k:"foodMeat"}, {t:"くさ", i:"🌿", k:"foodPlant"}, {t:"さかな", i:"🐟", k:"foodFish"}] },
+  { id:"p_home", group:"part", icon:"🌍", q:"すむ ばしょ",
+    options:[{t:"りく", i:"🌳", k:"homeLand"}, {t:"うみ", i:"🌊", k:"homeSea"}, {t:"そら", i:"☁️", k:"homeSky"}] },
+  { id:"p_char", group:"part", icon:"💖", q:"せいかく",
+    options:[{t:"やさしい", i:"🥰", k:"chKind"}, {t:"げんき", i:"😆", k:"chGenki"}, {t:"のんびり", i:"😌", k:"chNonbiri"}, {t:"はずかしがり", i:"☺️", k:"chShy"}, {t:"つよい", i:"💪", k:"chStrong"}] }
+];
+
+/* =====================================================================
+   きょうりゅう の しゅるい（type = え の きほん の かたち）
+   type: theropod(2ほんあし) / ceratops(フリル・つの) / stego(プレート) /
+         sauropod(くびなが) / ankylo(よろい) / hadro(とさか・2or4) /
+         ptero(よくりゅう) / plesio(くびながりゅう) / sea(うみ) / spino(ほ) / generic
+   notDino: true … 「きょうりゅう じゃないよ」
+   ===================================================================== */
+var SPECIES = [
+  { n:"ティラノサウルス", e:"🦖", type:"theropod" },
+  { n:"トリケラトプス", e:"🦕", type:"ceratops" },
+  { n:"ステゴサウルス", e:"🦕", type:"stego" },
+  { n:"ブラキオサウルス", e:"🦕", type:"sauropod" },
+  { n:"アンキロサウルス", e:"🦕", type:"ankylo" },
+  { n:"パラサウロロフス", e:"🦕", type:"hadro" },
+  { n:"ヴェロキラプトル", e:"🦖", type:"theropod" },
+  { n:"スピノサウルス", e:"🦖", type:"spino" },
+  { n:"アロサウルス", e:"🦖", type:"theropod" },
+  { n:"ディプロドクス", e:"🦕", type:"sauropod" },
+  { n:"アパトサウルス", e:"🦕", type:"sauropod" },
+  { n:"パキケファロサウルス", e:"🦕", type:"pachy" },
+  { n:"イグアノドン", e:"🦕", type:"hadro" },
+  { n:"マイアサウラ", e:"🦕", type:"hadro" },
+  { n:"コリトサウルス", e:"🦕", type:"hadro" },
+  { n:"カルノタウルス", e:"🦖", type:"theropod" },
+  { n:"ギガノトサウルス", e:"🦖", type:"theropod" },
+  { n:"ケラトサウルス", e:"🦖", type:"theropod" },
+  { n:"ディロフォサウルス", e:"🦖", type:"theropod" },
+  { n:"オヴィラプトル", e:"🦖", type:"theropod" },
+  { n:"ガリミムス", e:"🦖", type:"theropod" },
+  { n:"デイノニクス", e:"🦖", type:"theropod" },
+  { n:"テリジノサウルス", e:"🦖", type:"theropod" },
+  { n:"コンプソグナトゥス", e:"🦖", type:"theropod" },
+  { n:"プロトケラトプス", e:"🦕", type:"ceratops" },
+  { n:"スティラコサウルス", e:"🦕", type:"ceratops" },
+  { n:"ケントロサウルス", e:"🦕", type:"stego" },
+  { n:"アルゼンチノサウルス", e:"🦕", type:"sauropod" },
+  { n:"エウオプロケファルス", e:"🦕", type:"ankylo" },
+  { n:"ミクロラプトル", e:"🦖", type:"theropod" },
+  { n:"プテラノドン", e:"🪽", type:"ptero", notDino:true },
+  { n:"ケツァルコアトルス", e:"🪽", type:"ptero", notDino:true },
+  { n:"ランフォリンクス", e:"🪽", type:"ptero", notDino:true },
+  { n:"モササウルス", e:"🐊", type:"sea", notDino:true },
+  { n:"フタバスズキリュウ", e:"🐉", type:"plesio", notDino:true },
+  { n:"エラスモサウルス", e:"🐉", type:"plesio", notDino:true },
+  { n:"イクチオサウルス", e:"🐬", type:"sea", notDino:true },
+  { n:"ディメトロドン", e:"⛵", type:"sail", notDino:true }
+];
+
+/* =====================================================================
+   つづき の しつもん（分岐）
+   ★ こたえ の options に next:["id", ...] を かく と、その こたえ が でた とき
+     「つづき の しつもん」カード が でる。つづき の こたえ にも next を つけられる。
+   - species:true … サイコロの かわりに きょうりゅう を えらぶ（6ひき ずつ）
+   ===================================================================== */
+var FOLLOWUPS = {
+  hurtHow: { id:"hurtHow", icon:"🩹", q:"からだ は どうやって けが してる？",
+    options:[{t:"かまれて ち が でてる", i:"🦷", k:"bitten", next:["bloodHow"]}, {t:"やけど してる", i:"🔥", k:"burn", next:["burnWhere"]}] },
+  bloodHow: { id:"bloodHow", icon:"💧", q:"いっぱい ち が でてる？",
+    options:[{t:"いっぱい", i:"💧", k:"bloodMuch"}, {t:"ちょっと", i:"🩹", k:"bloodLittle"}] },
+  burnWhere: { id:"burnWhere", icon:"🔥", q:"やけど は どこ？",
+    options:[{t:"おしり", i:"🔥", k:"burnTail"}, {t:"おなか", i:"🔥", k:"burnBelly"}, {t:"あたま", i:"🔥", k:"burnHead"}] },
+  deadWhy: { id:"deadWhy", icon:"💭", q:"どうして しんでる？",
+    options:[{t:"たたかって まけた", i:"💥", k:"lostFight"}, {t:"びょうき", i:"🤒", k:"sick"}] },
+  hornHow: { id:"hornHow", icon:"🦏", q:"つの は どのくらい おれてる？",
+    options:[{t:"いっぽん だけ", i:"1️⃣", k:"hornBrokenOne"}, {t:"ぜんぶ", i:"💯", k:"hornBrokenAll"}] },
+  fightWho: { id:"fightWho", icon:"🦖", q:"だれ と たたかってる？", species:true, options:[] },
+  fightWin: { id:"fightWin", icon:"🏆", q:"かってる？ まけてる？",
+    options:[{t:"かってる", i:"🏆", k:"winning"}, {t:"まけてる", i:"💦", k:"losing"}] },
+  mouthWhat: { id:"mouthWhat", icon:"👄", q:"くち で なに してる？",
+    options:[{t:"ほえてる", i:"📣", k:"roar"}, {t:"たべてる", i:"🍖", k:"eating"}] }
+};
+
+/* ======================= ほぞん（localStorage） ======================= */
+var LS_KEY = "dinoDice.v1";
+var store = { species:null, results:[], saved:[], sound:true, voice:true, name:"", started:false, customFollow:{} };
+function loadStore(){
+  try{ var s = localStorage.getItem(LS_KEY); if(s){ var o = JSON.parse(s); for(var k in o) store[k]=o[k]; } }catch(e){}
+  if(!Array.isArray(store.results)) store.results=[];
+  if(!Array.isArray(store.saved)) store.saved=[];
+  if(!store.customFollow) store.customFollow={};
+}
+function saveStore(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(store)); }catch(e){} }
+loadStore();
+
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function toast(msg){ var t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(toast._t); toast._t=setTimeout(function(){ t.style.display="none"; }, 1800); }
+function rnd(n){ return Math.floor(Math.random()*n); }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=rnd(i+1); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function uid(){ return "r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+
+/* ======================= おと（Web Audio） ======================= */
+var AC = null, silentEl = null, unlocked = false;
+function getAC(){
+  if(!AC){ try{ var C = window.AudioContext || window.webkitAudioContext; if(C) AC = new C(); }catch(e){} }
+  return AC;
+}
+function unlockAudio(){
+  try{ if(navigator.audioSession) navigator.audioSession.type = "playback"; }catch(e){}
+  var ac = getAC();
+  if(ac && ac.state === "suspended"){ try{ ac.resume(); }catch(e){} }
+  if(!silentEl){
+    try{
+      silentEl = new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=");
+      silentEl.setAttribute("playsinline","");
+    }catch(e){}
+  }
+  if(silentEl && !unlocked){ try{ var p = silentEl.play(); if(p && p.catch) p.catch(function(){}); }catch(e){} }
+  unlocked = true;
+  if(window.speechSynthesis){ try{ var u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }catch(e){} }
+}
+document.addEventListener("touchend", unlockAudio, {passive:true});
+document.addEventListener("pointerdown", unlockAudio, {passive:true});
+document.addEventListener("click", unlockAudio, {passive:true});
+
+function tone(freq, t0, dur, type, vol){
+  var ac = getAC(); if(!ac || !store.sound) return;
+  try{
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    var t = ac.currentTime + t0;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.25, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
+  }catch(e){}
+}
+function noise(t0, dur, vol){
+  var ac = getAC(); if(!ac || !store.sound) return;
+  try{
+    var n = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+    for(var i=0;i<n;i++) d[i] = (Math.random()*2-1) * (1 - i/n);
+    var src = ac.createBufferSource(); src.buffer = buf;
+    var f = ac.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1800;
+    var g = ac.createGain(); g.gain.value = vol || 0.3;
+    src.connect(f); f.connect(g); g.connect(ac.destination);
+    src.start(ac.currentTime + t0);
+  }catch(e){}
+}
+function sndRoll(){
+  for(var i=0;i<9;i++){ noise(i*0.11 + Math.random()*0.03, 0.06, 0.35); tone(180 + Math.random()*120, i*0.11, 0.05, "square", 0.06); }
+  noise(1.05, 0.08, 0.4);
+}
+function sndWin(){ [523,659,784,1047].forEach(function(f,i){ tone(f, 1.25 + i*0.11, 0.25, "triangle", 0.25); }); tone(1319, 1.7, 0.5, "sine", 0.2); }
+function sndTick(){ tone(700 + Math.random()*300, 0, 0.05, "square", 0.08); }
+function sndTest(){ unlockAudio(); var s=store.sound; store.sound=true; tone(660,0,0.2,"triangle",0.3); tone(880,0.2,0.3,"triangle",0.3); store.sound=s; toast(store.sound ? "🔔 おと が きこえた？" : "おと は オフ に なってるよ（テスト だけ ならしたよ）"); }
+
+var jpVoice = null;
+function pickVoice(){
+  if(!window.speechSynthesis) return;
+  try{ var vs = speechSynthesis.getVoices() || []; jpVoice = vs.filter(function(v){ return /^ja/i.test(v.lang); })[0] || null; }catch(e){}
+}
+if(window.speechSynthesis){ pickVoice(); try{ speechSynthesis.onvoiceschanged = pickVoice; }catch(e){} }
+function speak(text){
+  if(!store.voice || !window.speechSynthesis) return;
+  try{
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text); u.lang = "ja-JP"; u.rate = 0.95; u.pitch = 1.15;
+    if(jpVoice) u.voice = jpVoice;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ======================= キラキラ ======================= */
+var fx = $("fx"), fxc = fx.getContext("2d"), parts = [], fxRun = false;
+function sizeFx(){ fx.width = innerWidth * (devicePixelRatio||1); fx.height = innerHeight * (devicePixelRatio||1); fx.style.width=innerWidth+"px"; fx.style.height=innerHeight+"px"; fxc.setTransform(devicePixelRatio||1,0,0,devicePixelRatio||1,0,0); }
+addEventListener("resize", sizeFx); sizeFx();
+function confetti(cx, cy, n){
+  var cols = ["#ff6b6b","#ffd93d","#6bcB77","#4d96ff","#ff8fd1","#b388ff","#ff9f43"];
+  for(var i=0;i<(n||70);i++){
+    var a = Math.random()*Math.PI*2, sp = 4 + Math.random()*9;
+    parts.push({x:cx, y:cy, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - 5, r:Math.random()*Math.PI, vr:(Math.random()-.5)*.4, s:6+Math.random()*8, c:cols[rnd(cols.length)], life:1, star:Math.random()<.4});
+  }
+  if(!fxRun){ fxRun = true; requestAnimationFrame(stepFx); }
+}
+function star(c, x, y, s){ c.beginPath(); for(var i=0;i<10;i++){ var r = i%2 ? s*.45 : s; var a = -Math.PI/2 + i*Math.PI/5; c[i?"lineTo":"moveTo"](x+Math.cos(a)*r, y+Math.sin(a)*r); } c.closePath(); c.fill(); }
+function stepFx(){
+  fxc.clearRect(0,0,innerWidth,innerHeight);
+  parts = parts.filter(function(p){ return p.life > 0 && p.y < innerHeight + 40; });
+  parts.forEach(function(p){
+    p.vy += 0.25; p.x += p.vx; p.y += p.vy; p.vx *= .99; p.r += p.vr; p.life -= 0.008;
+    fxc.save(); fxc.globalAlpha = Math.max(0, Math.min(1, p.life*1.5)); fxc.translate(p.x, p.y); fxc.rotate(p.r); fxc.fillStyle = p.c;
+    if(p.star) star(fxc, 0, 0, p.s); else fxc.fillRect(-p.s/2, -p.s/3, p.s, p.s*.66);
+    fxc.restore();
+  });
+  if(parts.length){ requestAnimationFrame(stepFx); } else { fxRun = false; fxc.clearRect(0,0,innerWidth,innerHeight); }
+}
+function burstFrom(elm, n){ var b = elm.getBoundingClientRect(); confetti(b.left + b.width/2, b.top + b.height/2, n); }
+
+/* ======================= サイコロ の 3D ======================= */
+var PIPS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function pipsHTML(n){ var s=""; for(var i=0;i<9;i++) s += '<i class="'+(PIPS[n].indexOf(i)>=0?"on":"")+'"></i>'; return s; }
+function die2d(n, face, edit){ return '<span class="die2d'+(edit?" edit":"")+'" data-face="'+face+'" title="'+face+'">'+pipsHTML(n)+'<span class="fn">'+face+'</span></span>'; }
+(function(){ var c=$("cube"), s=""; for(var f=1; f<=6; f++) s += '<div class="face f'+f+'">'+pipsHTML(f)+'</div>'; c.innerHTML = s; })();
+var FACE_ROT = {1:[0,0], 6:[0,180], 3:[0,-90], 4:[0,90], 2:[-90,0], 5:[90,0]};
+var cubeRot = {x:-18, y:24};
+function setCube(face, animate, dur){
+  var c = $("cube"), t = FACE_ROT[face] || [0,0];
+  var tx = t[0], ty = t[1];
+  if(animate){
+    // いま の むき から 何回か まわして から とまる
+    var cx = cubeRot.x, cy = cubeRot.y;
+    tx = tx + 360 * (2 + rnd(2)); ty = ty + 360 * (2 + rnd(2));
+    while(tx < cx + 360) tx += 360;
+    while(ty < cy + 360) ty += 360;
+  } else { tx += -18 * 0; }
+  cubeRot = {x:tx, y:ty};
+  c.style.transitionDuration = animate ? (dur||1.3)+"s" : "0s";
+  c.style.transform = "rotateX("+tx+"deg) rotateY("+ty+"deg)";
+}
+setCube(1, false);
+function resetCube(){ $("cube").style.transitionDuration="0.4s"; cubeRot={x:-18,y:24}; $("cube").style.transform="rotateX(-18deg) rotateY(24deg)"; }
+
+/* ======================= わりあて ======================= */
+/* faces[i] = め (i+1) の こたえ の index。ならび じゅん に なるべく 均等に、つづけて わりあてる */
+function makeFaces(n, bonusOrder){
+  var base = Math.floor(6/n), extra = 6 % n;
+  var counts = []; for(var i=0;i<n;i++) counts.push(base);
+  var order = bonusOrder || (function(){ var a=[]; for(var j=0;j<n;j++) a.push(j); return a; })();
+  for(var e=0; e<extra; e++) counts[order[e]]++;
+  var faces = [];
+  for(var o=0;o<n;o++) for(var c=0;c<counts[o];c++) faces.push(o);
+  return faces;
+}
+function shuffledFaces(n, cur){
+  if(n >= 6) return cur;
+  var best = cur, tries = 0;
+  while(tries++ < 30){
+    var order = shuffle(cur.map(function(_,i){return i;}).slice(0,n));
+    // こたえ の グループ を いれかえる：グループ の おおきさ は そのまま、だれが どの グループ か を かえる
+    var groups = []; var f = makeFaces(n);
+    var sizes = []; for(var o=0;o<n;o++) sizes.push(f.filter(function(x){return x===o;}).length);
+    var perm = shuffle(sizes.map(function(_,i){return i;}));
+    var faces = [];
+    for(var g=0; g<n; g++) for(var c=0;c<sizes[g];c++) faces.push(perm[g]);
+    if(faces.join() !== cur.join()) return faces;
+  }
+  return best;
+}
+function countsOf(faces, n){ var c=[]; for(var i=0;i<n;i++) c.push(0); faces.forEach(function(o){ c[o]++; }); return c; }
+
+/* ======================= しつもん を さがす ======================= */
+function findQ(id){
+  for(var i=0;i<QUESTIONS.length;i++) if(QUESTIONS[i].id===id) return QUESTIONS[i];
+  return FOLLOWUPS[id] || null;
+}
+function resultFor(qid, parentRid){
+  for(var i=0;i<store.results.length;i++){ var r=store.results[i]; if(r.qid===qid && (r.parent||null)===(parentRid||null)) return r; }
+  return null;
+}
+function descendants(rid){
+  var out=[], stack=[rid];
+  while(stack.length){ var p=stack.pop(); store.results.forEach(function(r){ if(r.parent===p){ out.push(r.rid); stack.push(r.rid); } }); }
+  return out;
+}
+function removeResult(rid){
+  var del = [rid].concat(descendants(rid));
+  store.results = store.results.filter(function(r){ return del.indexOf(r.rid)<0; });
+}
+/* ある 結果 の つづき（データ + その場で つくった もの） */
+function nextIdsFor(res){
+  var ids = [];
+  var q = findQ(res.qid);
+  if(q && q.options && q.options[res.oi] && q.options[res.oi].next) ids = ids.concat(q.options[res.oi].next);
+  var cf = store.customFollow[res.rid];
+  if(cf) ids = ids.concat(cf);
+  return ids;
+}
+/* まだ やっていない つづき の しつもん */
+function pendingFollowups(){
+  var out = [];
+  store.results.forEach(function(r){
+    nextIdsFor(r).forEach(function(fid){
+      var q = fid.indexOf("cf:")===0 ? store.saved.filter(function(s){return s.id===fid;})[0] : findQ(fid);
+      if(!q) return;
+      if(!resultFor(fid, r.rid)) out.push({ q:q, parent:r.rid, parentText:r.t });
+    });
+  });
+  return out;
+}
+
+/* ======================= タブ ======================= */
+var curView = "pose";
+function showView(v){
+  curView = v;
+  document.querySelectorAll(".view").forEach(function(s){ s.classList.toggle("on", s.id === "v-"+v); });
+  document.querySelectorAll("nav.tabs button").forEach(function(b){ b.classList.toggle("on", b.dataset.v === v); });
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("nav.tabs button").forEach(function(b){ b.addEventListener("click", function(){ showView(b.dataset.v); }); });
+
+/* ======================= しつもん カード ======================= */
+function qcardHTML(q, res){
+  var ops = q.species ? "きょうりゅう を えらぶ" : q.options.map(function(o){ return o.t; }).join(" ／ ");
+  return '<button class="qcard'+(q.dad?" dad":"")+(res?" done":"")+'" data-qid="'+esc(q.id)+'">'+
+    (res ? '<span class="res">'+esc(res.i||"")+" "+esc(res.t)+'</span>' : '')+
+    '<span class="ic">'+esc(q.icon||"❓")+'</span><span class="nm">'+esc(q.q)+'</span><span class="op">'+esc(ops)+'</span></button>';
+}
+function renderCards(){
+  var pose = QUESTIONS.filter(function(q){ return q.group==="pose"; });
+  pose = pose.filter(function(q){return q.dad;}).concat(pose.filter(function(q){return !q.dad;}));
+  var pend = pendingFollowups();
+  var pendHTML = pend.length ? '<div class="sect">➡️ つづき の しつもん</div><div class="qgrid">'+pend.map(function(p, i){
+      return '<button class="qcard dad" data-pend="'+i+'" style="border-color:#ff8a3d;background:#fff3df"><span class="ic">'+esc(p.q.icon||"➡️")+'</span><span class="nm">'+esc(p.q.q)+'</span><span class="op">「'+esc(p.parentText)+'」の つづき</span></button>';
+    }).join("")+'</div>' : '';
+  $("poseGrid").innerHTML = pose.map(function(q){ return qcardHTML(q, resultFor(q.id)); }).join("");
+  var pg = $("poseGrid");
+  var old = $("pendBox"); if(old) old.remove();
+  if(pendHTML){ var d = document.createElement("div"); d.id="pendBox"; d.innerHTML = pendHTML; pg.parentNode.insertBefore(d, pg); }
+  $("storyGrid").innerHTML = QUESTIONS.filter(function(q){ return q.group==="story"; }).map(function(q){ return qcardHTML(q, resultFor(q.id)); }).join("");
+  $("partsGrid").innerHTML = QUESTIONS.filter(function(q){ return q.group==="part"; }).map(function(q){ return qcardHTML(q, resultFor(q.id)); }).join("");
+  document.querySelectorAll(".qcard[data-qid]").forEach(function(b){ b.onclick = function(){ var q = findQ(b.dataset.qid); openRoll({ q:q, parent:null }); }; });
+  document.querySelectorAll("[data-pend]").forEach(function(b){ b.onclick = function(){ var p = pendingFollowups()[+b.dataset.pend]; if(p) openRoll({ q:p.q, parent:p.parent }); }; });
+}
+
+/* ======================= サイコロ がめん ======================= */
+var R = null; // いま の ロール
+var rolling = false;
+function openRoll(opt){
+  var q = opt.q;
+  R = { q:q, parent:opt.parent||null, options: (q.options||[]).slice(), faces:null, edit:false, done:false, custom:!!opt.custom, autoRoll:!!opt.autoRoll, rid:null };
+  if(q.species){ R.options = pickSpeciesOptions(); }
+  R.faces = makeFaces(R.options.length);
+  $("rTitle").textContent = q.q || "サイコロ で きめる";
+  $("rResult").innerHTML = "";
+  $("rSave").style.display = opt.custom ? "" : "none";
+  setEdit(false);
+  resetCube();
+  renderMap(null);
+  $("rollOv").classList.add("on");
+  $("rRoll").style.display = "";
+  $("rRoll").querySelector("span").textContent = q.species ? "🎲 サイコロ で えらぶ！" : "🎲 ふる！";
+  if(R.autoRoll){ setTimeout(function(){ roll(); }, 350); }
+}
+function pickSpeciesOptions(){
+  return shuffle(SPECIES).slice(0,6).map(function(s){ return { t:s.n, i:s.e, k:"opp:"+s.n, notDino:s.notDino }; });
+}
+function closeRoll(){ if(rolling) return; $("rollOv").classList.remove("on"); R = null; renderAll(); }
+$("rClose").onclick = closeRoll;
+
+function renderMap(winFace){
+  if(!R) return;
+  var n = R.options.length, counts = countsOf(R.faces, n);
+  var uneven = Math.max.apply(null, counts) !== Math.min.apply(null, counts);
+  var html = "";
+  for(var o=0;o<n;o++){
+    var fs = [];
+    for(var f=1; f<=6; f++) if(R.faces[f-1] === o) fs.push(f);
+    if(!fs.length && !R.edit) continue;
+    var win = winFace && R.faces[winFace-1] === o;
+    var op = R.options[o];
+    html += '<div class="mrow'+(win?" win":"")+'" data-oi="'+o+'"><div class="faces">'+
+      fs.map(function(f){ return die2d(f, f, R.edit); }).join("")+
+      '</div><div class="arrow">▶</div><div class="opt"><span class="oi">'+esc(op.i||"⭐")+'</span><span>'+esc(op.t)+'</span>'+
+      (op.notDino ? ' <span class="tag">きょうりゅう じゃないよ</span>' : '')+
+      (uneven && counts[o] >= 2 && n > 3 ? '<span class="two">め が '+counts[o]+'こ</span>' : '')+
+      '</div></div>';
+  }
+  $("rMap").innerHTML = html;
+  if(R.edit){
+    $("rMap").querySelectorAll(".die2d").forEach(function(d){
+      d.onclick = function(){
+        var f = +d.dataset.face, cur = R.faces[f-1], nx = (cur+1) % n;
+        var c = countsOf(R.faces, n);
+        // こたえ が 0こ に ならない ように
+        var tries = 0;
+        while(c[nx] === 0 && false){ nx = (nx+1)%n; }
+        if(c[cur] <= 1){ toast("どの こたえ も 1こ は のこしてね"); return; }
+        R.faces[f-1] = nx; renderMap(null);
+      };
+    });
+  }
+}
+function setEdit(on){
+  if(!R) return;
+  R.edit = on;
+  $("rEdit").textContent = on ? "✅ かえ おわり" : "✏️ め を かえる";
+  $("rEditHint").style.display = on ? "" : "none";
+  renderMap(null);
+}
+$("rEdit").onclick = function(){ if(rolling || !R) return; setEdit(!R.edit); };
+$("rShuffle").onclick = function(){
+  if(rolling || !R) return;
+  if(R.q.species){ R.options = pickSpeciesOptions(); }
+  R.faces = shuffledFaces(R.options.length, R.faces);
+  R.done = false; $("rResult").innerHTML = ""; $("rRoll").querySelector("span").textContent = "🎲 ふる！";
+  renderMap(null); sndTick();
+};
+
+function roll(cb){
+  if(rolling || !R) return;
+  rolling = true; setEdit(false);
+  unlockAudio();
+  var face = 1 + rnd(6);
+  $("rResult").innerHTML = "";
+  renderMap(null);
+  $("rRoll").style.display = "none";
+  sndRoll();
+  setCube(face, true, 1.3);
+  var ticks = 0;
+  setTimeout(function(){
+    rolling = false;
+    finishRoll(face);
+    if(cb) cb(face);
+  }, 1350);
+}
+$("rRoll").onclick = function(){ roll(); };
+
+function finishRoll(face){
+  var o = R.faces[face-1], op = R.options[o];
+  R.done = true;
+  renderMap(face);
+  $("rResult").innerHTML = '<div class="big">'+face+'！ '+esc(op.i||"")+' '+esc(op.t)+'！</div>';
+  burstFrom($("cube"), 80);
+  sndWin();
+  var label = (R.q.q || "").replace(/[？?]/g, "");
+  speak(face + "！ " + op.t + "！");
+  // けっか を ほぞん
+  var prev = R.q.id ? resultFor(R.q.id, R.parent) : null;
+  if(prev){ removeResult(prev.rid); store.results = store.results.filter(function(r){ return r.rid !== prev.rid; }); }
+  var res = { rid: uid(), qid: R.q.id || ("free:"+uid()), q: R.q.q || "", t: op.t, i: op.i || "⭐", k: op.k || "", oi: o, roll: face, parent: R.parent, custom: !!R.custom, notDino: !!op.notDino };
+  if(prev && prev.t === op.t){ /* same answer: keep? descendants already removed */ }
+  // insert after parent
+  if(R.parent){
+    var idx = store.results.findIndex(function(r){ return r.rid === R.parent; });
+    var last = idx;
+    store.results.forEach(function(r, i){ if(r.parent === R.parent) last = i; });
+    store.results.splice(last + 1, 0, res);
+  } else store.results.push(res);
+  R.rid = res.rid;
+  saveStore();
+  renderAll();
+  showAfterRoll(res);
+}
+function showAfterRoll(res){
+  var nx = nextIdsFor(res).map(function(fid){
+    var q = fid.indexOf("cf:")===0 ? store.saved.filter(function(s){return s.id===fid;})[0] : findQ(fid);
+    return q && !resultFor(fid, res.rid) ? { q:q, fid:fid } : null;
+  }).filter(Boolean);
+  var h = '<div class="rollbtns" style="margin-top:6px">';
+  nx.forEach(function(n, i){
+    h += '<button class="btn green wide nextBtn" data-i="'+i+'">➡️ つづき の しつもん：'+esc(n.q.q)+'</button>';
+  });
+  h += '<div class="row" style="justify-content:center">'+
+    '<button class="btn" id="againBtn">🔁 もういちど ふる</button>'+
+    '<button class="btn" id="mkNextBtn">➕ つづき を つくる</button>'+
+    '<button class="btn primary" id="okBtn">👍 OK</button></div></div>';
+  $("rResult").innerHTML += h;
+  $("rResult").querySelectorAll(".nextBtn").forEach(function(b){
+    b.onclick = function(){ var n = nx[+b.dataset.i]; openRoll({ q:n.q, parent:res.rid }); };
+  });
+  $("againBtn").onclick = function(){ $("rResult").innerHTML = ""; $("rRoll").style.display=""; roll(); };
+  $("okBtn").onclick = closeRoll;
+  $("mkNextBtn").onclick = function(){ openMakeNext(res); };
+  $("rRoll").style.display = "none";
+}
+
+/* その場で つづき を つくる（2たく 1〜3 / 4〜6） */
+function openMakeNext(res){
+  var box = document.createElement("div");
+  box.className = "panel"; box.style.marginTop = "8px";
+  box.innerHTML = '<div class="sect" style="margin-top:0">➕ 「'+esc(res.t)+'」の つづき を つくる</div>'+
+    '<input class="field" id="mnQ" placeholder="しつもん（かかなくてもOK）" maxlength="40">'+
+    '<div class="quick2" style="margin-top:8px"><div class="inputs" style="margin-top:0"><input id="mnA" placeholder="1〜3：◯" maxlength="14"><input id="mnB" placeholder="4〜6：✖︎" maxlength="14"></div>'+
+    '<button class="btn big" id="mnGo" style="margin-top:8px"><span>🎲 つづき を ふる！</span></button></div>';
+  $("rResult").appendChild(box);
+  $("mnGo").onclick = function(){
+    var a = $("mnA").value.trim() || "◯", b = $("mnB").value.trim() || "✖︎";
+    var q = { id:"cf:"+uid(), icon:"➡️", q: $("mnQ").value.trim() || "つづき の しつもん", options:[{t:a, i:a==="◯"?"◯":"🅰️"}, {t:b, i:b==="✖︎"?"✖️":"🅱️"}], customFollow:true };
+    store.saved.push(q);
+    if(!store.customFollow[res.rid]) store.customFollow[res.rid] = [];
+    store.customFollow[res.rid].push(q.id);
+    saveStore();
+    openRoll({ q:q, parent:res.rid, autoRoll:true });
+  };
+  box.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+/* ======================= 2つ に わける ======================= */
+$("quick2").onclick = function(){
+  var a = $("q2a").value.trim(), b = $("q2b").value.trim();
+  var q = { id:null, icon:"🎲", q:"2つ に わける", options:[
+    { t: a || "◯", i: a ? "🅰️" : "◯" },
+    { t: b || "✖︎", i: b ? "🅱️" : "✖️" } ] };
+  if(!a && !b){ q.options[0].i="◯"; }
+  openRoll({ q:{ id:"quick:"+uid(), q:q.q, options:q.options }, custom:true, autoRoll:true });
+};
+
+/* ======================= じゆう しつもん ======================= */
+var freeOpts = [{t:"◯", i:"◯"}, {t:"✖︎", i:"✖️"}];
+var QUICK_SETS = [
+  { n:"◯ ／ ✖︎", o:[{t:"◯",i:"◯"},{t:"✖︎",i:"✖️"}] },
+  { n:"はい ／ いいえ", o:[{t:"はい",i:"🙆"},{t:"いいえ",i:"🙅"}] },
+  { n:"おおきい ／ ちいさい", o:[{t:"おおきい",i:"🐘"},{t:"ちいさい",i:"🐁"}] },
+  { n:"ある ／ ない", o:[{t:"ある",i:"⭕"},{t:"ない",i:"🚫"}] },
+  { n:"1〜6 そのまま", o:[1,2,3,4,5,6].map(function(x){ return {t:String(x), i:"🔢"}; }) }
+];
+$("presets").innerHTML = QUICK_SETS.map(function(s,i){ return '<button class="chip" data-i="'+i+'">'+s.n+'</button>'; }).join("");
+$("presets").querySelectorAll(".chip").forEach(function(b){ b.onclick = function(){ freeOpts = QUICK_SETS[+b.dataset.i].o.map(function(o){ return {t:o.t,i:o.i}; }); renderFreeOpts(); }; });
+function renderFreeOpts(){
+  $("optList").innerHTML = freeOpts.map(function(o,i){
+    return '<div class="oi-row"><span class="num">'+(i+1)+'</span><span style="font-size:26px">'+esc(o.i)+'</span><input class="field" data-i="'+i+'" value="'+esc(o.t)+'" maxlength="14">'+
+      (freeOpts.length > 2 ? '<button class="rm" data-rm="'+i+'">✕</button>' : '')+'</div>';
+  }).join("");
+  $("optList").querySelectorAll("input").forEach(function(inp){ inp.oninput = function(){ freeOpts[+inp.dataset.i].t = inp.value; }; });
+  $("optList").querySelectorAll("[data-rm]").forEach(function(b){ b.onclick = function(){ syncFree(); freeOpts.splice(+b.dataset.rm,1); renderFreeOpts(); }; });
+}
+function syncFree(){ $("optList").querySelectorAll("input").forEach(function(inp){ freeOpts[+inp.dataset.i].t = inp.value; }); }
+function guessIcon(t){
+  if(/^[◯○〇]$/.test(t)) return "◯"; if(/^[✖✕×xX]$/.test(t)) return "✖️";
+  var m = t.match(/\p{Extended_Pictographic}/u); if(m) return m[0];
+  return ["🅰️","🅱️","🅲","🅳","🅴","🅵"][0];
+}
+function addFreeOpt(){
+  syncFree();
+  var v = $("fNew").value.trim(); if(!v) return;
+  if(freeOpts.length >= 6){ toast("こたえ は 6こ まで だよ"); return; }
+  freeOpts.push({t:v, i:""}); $("fNew").value = ""; renderFreeOpts();
+}
+$("fAdd").onclick = addFreeOpt;
+$("fNew").addEventListener("keydown", function(e){ if(e.key === "Enter") addFreeOpt(); });
+$("fGo").onclick = function(){
+  syncFree();
+  var LETTERS = ["🅰️","🅱️","🅲","🅳","🅴","🅵"];
+  var ops = freeOpts.map(function(o, i){ var t = (o.t||"").trim(); return { t:t, i: (o.i && LETTERS.indexOf(o.i) < 0) ? o.i : LETTERS[i] }; })
+    .map(function(o){ if(/^[◯]$/.test(o.t)) o.i="◯"; if(/^[✖✕×]$/.test(o.t)) o.i="✖️"; if(/はい/.test(o.t)) o.i="🙆"; if(/いいえ/.test(o.t)) o.i="🙅"; return o; })
+    .filter(function(o){ return o.t; });
+  if(ops.length < 2){ toast("こたえ を 2こ いじょう いれてね"); return; }
+  var q = { id:"free:"+uid(), icon:"✏️", q: $("fQ").value.trim() || "じゆう しつもん", options: ops };
+  openRoll({ q:q, custom:true });
+};
+$("rSave").onclick = function(){
+  if(!R) return;
+  var q = { id: R.q.id, icon: R.q.icon || "✏️", q: R.q.q, options: R.options.map(function(o){ return {t:o.t, i:o.i}; }) };
+  if(!store.saved.some(function(s){ return s.q === q.q && JSON.stringify(s.options.map(function(o){return o.t;})) === JSON.stringify(q.options.map(function(o){return o.t;})); })) store.saved.unshift(q);
+  if(store.saved.length > 20) store.saved.length = 20;
+  saveStore(); renderSaved(); toast("💾 おぼえたよ");
+};
+function renderSaved(){
+  var list = store.saved.filter(function(s){ return !s.customFollow; });
+  $("saved").innerHTML = list.length ? list.map(function(s,i){ return '<button data-i="'+i+'">'+esc(s.q)+'：'+esc(s.options.map(function(o){return o.t;}).join("/"))+'</button>'; }).join("") : '<span class="muted">まだ ないよ</span>';
+  $("saved").querySelectorAll("button").forEach(function(b){ b.onclick = function(){ var s = list[+b.dataset.i]; openRoll({ q:{ id:s.id, icon:s.icon, q:s.q, options:s.options.map(function(o){return {t:o.t,i:o.i};}) }, custom:true }); }; });
+}
+renderFreeOpts();
+
+/* ======================= どの きょうりゅう？ ======================= */
+function speciesLabel(s){ return s ? esc(s.n) + (s.notDino ? ' <span class="tag">きょうりゅう じゃないよ</span>' : '') : ''; }
+function renderSpecies(){
+  $("spGrid").innerHTML = SPECIES.map(function(s,i){
+    var on = store.species && store.species.n === s.n;
+    return '<button class="spcard'+(on?" on":"")+'" data-i="'+i+'"><span class="e">'+s.e+'</span><span class="n">'+esc(s.n)+'</span>'+(s.notDino?'<span class="tag">きょうりゅう じゃないよ</span>':'')+'</button>';
+  }).join("");
+  $("spGrid").querySelectorAll(".spcard").forEach(function(b){ b.onclick = function(){ chooseSpecies(SPECIES[+b.dataset.i]); }; });
+  if(store.species){ $("rEmoji").textContent = store.species.e || "🦕"; $("rName").innerHTML = speciesLabel(store.species); $("rTag").textContent = ""; }
+}
+function chooseSpecies(s, silent){
+  store.species = { n:s.n, e:s.e || "🦕", type:s.type || "generic", notDino: !!s.notDino, custom: !!s.custom };
+  store.started = true; saveStore(); renderAll();
+  if(!silent){ burstFrom($("roulette"), 60); speak(s.n + "！"); tone(784,0,.15,"triangle",.25); tone(1047,.15,.3,"triangle",.25); }
+  setTimeout(function(){ showView("pose"); }, silent ? 0 : 900);
+}
+var spRolling = false;
+$("spRandom").onclick = function(){
+  if(spRolling) return; spRolling = true; unlockAudio();
+  var rl = $("roulette"); rl.classList.remove("reveal");
+  var total = 22, i = 0, delay = 60;
+  (function tick(){
+    var s = SPECIES[rnd(SPECIES.length)];
+    $("rEmoji").textContent = s.e; $("rName").textContent = s.n; $("rTag").innerHTML = "";
+    sndTick(); i++;
+    if(i < total){ delay *= 1.09; setTimeout(tick, delay); }
+    else {
+      var win = SPECIES[rnd(SPECIES.length)];
+      $("rEmoji").textContent = win.e; $("rName").innerHTML = speciesLabel(win);
+      rl.classList.add("reveal"); burstFrom(rl, 90); sndWin();
+      speak(win.n + "！");
+      store.species = { n:win.n, e:win.e, type:win.type, notDino:!!win.notDino }; store.started = true; saveStore();
+      spRolling = false; renderAll();
+      setTimeout(function(){ showView("pose"); }, 2200);
+    }
+  })();
+};
+$("spSkip").onclick = function(){ store.started = true; saveStore(); showView("pose"); };
+$("spFreeOk").onclick = function(){
+  var v = $("spFree").value.trim(); if(!v){ toast("なまえ を かいてね"); return; }
+  var hit = SPECIES.filter(function(s){ return s.n === v; })[0];
+  chooseSpecies(hit || { n:v, e:"🦕", type:"generic", custom:true });
+  $("spFree").value = "";
+};
+
+/* ======================= まとめ・え ======================= */
+var redoMode = false;
+function setupSummary(){
+  var tpl = $("sumTpl");
+  $("sumSide").appendChild(tpl.content.cloneNode(true));
+  $("sumMobile").appendChild(tpl.content.cloneNode(true));
+  document.querySelectorAll(".summary").forEach(function(p){
+    p.querySelector(".sum-big").onclick = openFull;
+    p.querySelector(".sum-all").onclick = rollAll;
+    p.querySelector(".sum-redo").onclick = function(){ redoMode = !redoMode; renderSummary(); };
+    p.querySelector(".sum-name").onclick = makeName;
+    p.querySelector(".sum-new").onclick = newDino;
+  });
+}
+function depthOf(r){ var d=0, p=r.parent; while(p){ d++; var pr = store.results.filter(function(x){return x.rid===p;})[0]; p = pr ? pr.parent : null; } return d; }
+function renderSummary(){
+  var sp = store.species;
+  document.querySelectorAll(".summary").forEach(function(p){
+    p.querySelector(".sum-species").innerHTML = sp ? '🦕 '+speciesLabel(sp) : '<span class="muted">きょうりゅう は まだ きめてないよ</span> <button class="btn gray" style="min-height:40px;font-size:14px;padding:4px 10px" data-gosp>えらぶ</button>';
+    var g = p.querySelector("[data-gosp]"); if(g) g.onclick = function(){ showView("species"); };
+    drawDino(p.querySelector(".sum-svg"));
+    p.querySelector(".sum-dname").textContent = store.name ? "🏷️ "+store.name : "";
+    p.querySelector(".sum-hint").style.display = redoMode ? "" : "none";
+    var ul = p.querySelector(".sum-list");
+    ul.classList.toggle("redo", redoMode);
+    var pend = pendingFollowups();
+    ul.innerHTML = (store.results.length ? store.results.map(function(r){
+      var d = depthOf(r);
+      return '<li data-rid="'+r.rid+'" style="margin-left:'+(d*18)+'px">'+(d?'<span>↳</span>':'')+'<span class="ic">'+esc(r.i||"⭐")+'</span><span class="q">'+esc(r.q)+(r.roll?' （'+r.roll+'）':'')+'</span><span class="a">'+esc(r.t)+'</span>'+(r.notDino?'<span class="tag">きょうりゅう じゃないよ</span>':'')+'</li>';
+    }).join("") : '<li class="muted">まだ なにも きめてないよ。サイコロ を ふってね！</li>') +
+    pend.map(function(x,i){ return '<li data-pend2="'+i+'" style="border-style:dashed;border-color:#ff8a3d;cursor:pointer"><span>↳</span><span class="ic">➡️</span><span class="q">つづき</span><span class="a">'+esc(x.q.q)+'</span></li>'; }).join("");
+    ul.querySelectorAll("[data-pend2]").forEach(function(li){ li.onclick = function(){ var x = pendingFollowups()[+li.dataset.pend2]; if(x) openRoll({ q:x.q, parent:x.parent }); }; });
+    if(redoMode){
+      ul.querySelectorAll("li[data-rid]").forEach(function(li){
+        li.onclick = function(){
+          var r = store.results.filter(function(x){ return x.rid === li.dataset.rid; })[0]; if(!r) return;
+          redoMode = false;
+          var q = findQ(r.qid);
+          if(!q && r.qid && r.qid.indexOf("cf:")===0) q = store.saved.filter(function(s){return s.id===r.qid;})[0];
+          if(!q){ q = { id:r.qid, q:r.q, options:[{t:r.t,i:r.i}] }; }
+          // じゆう しつもん は こたえ が のこって いない ので、おぼえた もの から さがす
+          if(q.options.length < 2){ var sv = store.saved.filter(function(s){ return s.q === r.q; })[0]; if(sv) q = sv; }
+          if(q.options.length < 2){ toast("この しつもん は もういちど つくれないよ"); renderSummary(); return; }
+          openRoll({ q:q, parent:r.parent });
+        };
+      });
+    }
+  });
+}
+function openFull(){
+  var svg = document.querySelector(".sum-svg");
+  var c = svg.cloneNode(true); c.removeAttribute("class");
+  $("fullBody").innerHTML = ""; $("fullBody").appendChild(c);
+  $("fullTitle").textContent = (store.species ? store.species.n + "　" : "") + (store.name || "きょうの きょうりゅう");
+  $("full").classList.add("on");
+}
+$("fullClose").onclick = function(){ $("full").classList.remove("on"); };
+
+/* なまえ づくり */
+function makeName(){
+  var K = allKeys();
+  var pre = [];
+  if(K.patStripe) pre.push("しましま"); if(K.patDot) pre.push("みずたま"); if(K.patHeart) pre.push("ハート"); if(K.patStar) pre.push("ほし");
+  var col = {cRed:"あか", cBlue:"あお", cGreen:"みどり", cYellow:"きいろ", cPurple:"むらさき", cOrange:"オレンジ"};
+  Object.keys(col).forEach(function(k){ if(K[k]) pre.push(col[k]); });
+  if(K.dirty) pre.push("どろどろ");
+  if(K.fire) pre.push("ほのお");
+  var mid = [];
+  if(K.hornBroken) mid.push("オレツノ"); else if(K.horn1 || K.horn2 || K.horn3) mid.push("ツノ");
+  if(K.backSpikes || K.spikesUp) mid.push("トゲ"); if(K.backPlates) mid.push("イタ"); if(K.backSail || K.backArmor) mid.push(K.backSail ? "ホ" : "ヨロイ");
+  if(K.wings || K.wingsBig || (store.species && store.species.type==="ptero")) mid.push("ハネ");
+  if(K.neckLong) mid.push("ナガクビ");
+  if(K.tailClub) mid.push("ハンマー");
+  if(K.baby) mid.push("ベビー"); if(K.grandpa) mid.push("おじいちゃん");
+  if(K.angry) mid.push("オコ"); if(K.happy) mid.push("ニコ"); if(K.sleeping) mid.push("ネムネム");
+  var suf = shuffle(["ザウルス","ドン","くん","ちゃん","リュウ"])[0];
+  if(!mid.length) mid.push(shuffle(["キョウリュウ","ザウルス","プチ"])[0] === "プチ" ? "プチ" : "キョウリュウ");
+  var nm = pre.slice(0,2).join("") + mid.slice(0,2).join("") + (mid.indexOf("ザウルス")>=0 ? "" : suf);
+  store.name = nm; saveStore(); renderSummary();
+  speak(nm + "！"); burstFrom(document.querySelector(".sum-dname"), 50);
+}
+
+/* あたらしい きょうりゅう */
+var dlgCb = null;
+function confirmDlg(text, cb){ $("dlgText").textContent = text; dlgCb = cb; $("dlgOv").classList.add("on"); }
+$("dlgNo").onclick = function(){ $("dlgOv").classList.remove("on"); dlgCb = null; };
+$("dlgYes").onclick = function(){ $("dlgOv").classList.remove("on"); var cb = dlgCb; dlgCb = null; if(cb) cb(); };
+function newDino(){
+  confirmDlg("あたらしい きょうりゅう に する？ いま の けっか は きえるよ", function(){
+    store.results = []; store.name = ""; store.species = null; store.customFollow = {}; redoMode = false;
+    saveStore(); renderAll(); showView("species");
+  });
+}
+
+/* ======================= ぜんぶ いっきに きめる ======================= */
+var raStop = false, raRunning = false;
+$("raStop").onclick = function(){ raStop = true; };
+function rollAll(){
+  if(raRunning || rolling) return;
+  raRunning = true; raStop = false;
+  var list = QUESTIONS.filter(function(q){ return !resultFor(q.id); });
+  if(!list.length){ list = QUESTIONS.slice(); store.results = store.results.filter(function(r){ return !findQ(r.qid) || r.custom || FOLLOWUPS[r.qid] || (r.qid||"").indexOf("quick:")===0 || (r.qid||"").indexOf("free:")===0 || (r.qid||"").indexOf("cf:")===0; }); }
+  $("raBox").classList.add("on");
+  if(curView !== "summary") showView("summary");
+  var i = 0;
+  (function step(){
+    if(raStop || i >= list.length){
+      raRunning = false; $("raBox").classList.remove("on");
+      renderAll(); burstFrom(document.querySelector(".sum-svg"), 100); sndWin(); speak("ぜんぶ きまったよ！");
+      return;
+    }
+    var q = list[i++];
+    var faces = makeFaces(q.options.length), face = 1 + rnd(6), o = faces[face-1], op = q.options[o];
+    store.results.push({ rid:uid(), qid:q.id, q:q.q, t:op.t, i:op.i, k:op.k||"", oi:o, roll:face, parent:null });
+    saveStore(); renderAll();
+    $("raText").textContent = "🎲 " + face + "！ " + q.q.replace(/[？?]/g,"") + " → " + op.t;
+    sndTick();
+    setTimeout(step, 420);
+  })();
+}
+
+/* ======================= おと の ボタン ======================= */
+function renderSoundBtns(){
+  $("tSound").textContent = store.sound ? "🔊" : "🔇"; $("tSound").classList.toggle("off", !store.sound);
+  $("tVoice").textContent = store.voice ? "🗣️" : "🙊"; $("tVoice").classList.toggle("off", !store.voice);
+}
+$("tSound").onclick = function(){ store.sound = !store.sound; saveStore(); renderSoundBtns(); toast(store.sound ? "🔊 おと オン" : "🔇 おと オフ"); };
+$("tVoice").onclick = function(){ store.voice = !store.voice; saveStore(); renderSoundBtns(); if(!store.voice && window.speechSynthesis) try{ speechSynthesis.cancel(); }catch(e){} toast(store.voice ? "🗣️ よみあげ オン" : "🙊 よみあげ オフ"); };
+$("sndTest").onclick = sndTest;
+
+function renderAll(){ renderCards(); renderSummary(); renderSpecies(); renderSaved(); renderSoundBtns(); }
+
+/* ======================= きょうりゅう の え（SVG） ======================= */
+function allKeys(){
+  var K = {};
+  store.results.forEach(function(r){ if(r.k && r.k.indexOf("opp:")!==0) K[r.k] = true; if(r.k && r.k.indexOf("opp:")===0) K.opponent = r.t; });
+  return K;
+}
+var BODY_COLORS = { cRed:["#f0716b","#c94b46"], cBlue:["#62a8ea","#3d7fc0"], cGreen:["#7ccf7a","#4fa553"], cYellow:["#f5d44f","#d4ad25"], cPurple:["#b08be0","#8562b8"], cOrange:["#f5a24e","#d37c28"] };
+function drawDino(svg){
+  var K = allKeys();
+  var sp = store.species || { type:"generic" };
+  var type = sp.type || "generic";
+  var col = ["#7ccf7a","#4fa553"];
+  Object.keys(BODY_COLORS).forEach(function(k){ if(K[k]) col = BODY_COLORS[k]; });
+  var body = col[0], dark = col[1], belly = "#fff3cf", line = "#3d5a3a";
+  var uidS = "p" + Math.random().toString(36).slice(2,7);
+  var s = "";
+  var sea = (type === "plesio" || type === "sea" || K.homeSea);
+  // はいけい
+  s += '<defs><clipPath id="'+uidS+'b"><ellipse cx="0" cy="0" rx="72" ry="46"/></clipPath></defs>';
+  s += '<rect x="0" y="0" width="400" height="300" fill="'+(sea?"#bfe9ff":"#d4f0ff")+'"/>';
+  if(sea){ s += '<rect x="0" y="215" width="400" height="85" fill="#7fc8ea"/>'; for(var w=0; w<8; w++) s += '<path d="M'+(w*55)+' 222 q12 -8 24 0 t24 0" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>'; }
+  else { s += '<rect x="0" y="240" width="400" height="60" fill="#b9e08c"/>'; s += '<circle cx="50" cy="50" r="22" fill="#ffe27a"/>'; s += '<ellipse cx="330" cy="45" rx="34" ry="14" fill="#fff"/><ellipse cx="355" cy="38" rx="22" ry="12" fill="#fff"/>'; }
+  if(K.homeSky && !sea) s += '<ellipse cx="110" cy="80" rx="30" ry="12" fill="#fff" opacity=".9"/>';
+
+  var left = !!K.faceLeft;
+  var lying = !!K.lying;
+  var scale = K.sizeSmall ? 0.72 : K.sizeBig ? 1.08 : K.sizeHuge ? 1.18 : K.baby ? 0.7 : 1;
+  var cx = 200, cy = lying ? 205 : 175;
+
+  // からだ の きほん
+  var biped = (type === "theropod" || type === "spino" || type === "pachy");
+  if(K.legs2) biped = true; if(K.legs4) biped = false;
+  if(type === "ptero") biped = false;
+  var longNeck = (type === "sauropod" || type === "plesio");
+
+  var g = '<g transform="translate('+cx+','+cy+') scale('+(left ? -scale : scale)+','+scale+')'+(lying?' rotate(0)':'')+'">';
+
+  // しっぽ
+  var tailShort = !!K.tailShort;
+  var tailPath;
+  if(K.tailBent) tailPath = 'M-55 0 C-100 -5 -120 -40 -95 -70 C-85 -82 -75 -70 -85 -58 C-100 -40 -85 -15 -50 12 Z';
+  else if(tailShort) tailPath = 'M-55 0 C-80 -2 -92 -8 -95 -12 C-90 8 -75 16 -50 14 Z';
+  else tailPath = 'M-55 -6 C-100 -10 -140 -16 -165 -24 C-140 0 -100 14 -50 14 Z';
+  if(type === "plesio" || type === "sea") tailPath = 'M-55 0 C-90 0 -110 -4 -120 -8 C-110 8 -90 12 -50 12 Z';
+  g += '<path d="'+tailPath+'" fill="'+body+'" stroke="'+dark+'" stroke-width="3" stroke-linejoin="round"/>';
+  if(K.tailClub) g += '<ellipse cx="'+(K.tailBent?-92:-160)+'" cy="'+(K.tailBent?-70:-22)+'" rx="16" ry="12" fill="'+dark+'"/>';
+  if(type === "ankylo" && !K.tailClub) g += '<ellipse cx="'+(K.tailBent?-92:-160)+'" cy="'+(K.tailBent?-70:-22)+'" rx="15" ry="11" fill="'+dark+'"/>';
+  if(K.tailSpikes || type === "stego"){ var tx = K.tailBent ? -95 : -150, ty = K.tailBent ? -60 : -22; for(var t=0;t<2;t++){ g += '<path d="M'+(tx+t*10)+' '+(ty)+' l-6 -22 l12 18 Z" fill="#fff7d6" stroke="'+dark+'" stroke-width="2"/>'; } }
+
+  // はね（うしろ）
+  var hasWings = K.wings || K.wingsBig || type === "ptero";
+  if(K.wingsNone) hasWings = false;
+  if(hasWings){
+    var big = K.wingsBig || type === "ptero";
+    var spread = !K.wingsClosed;
+    if(spread) g += '<path d="M-20 -30 C-60 '+(big?-120:-90)+' -120 '+(big?-130:-95)+' '+(big?-160:-120)+' '+(big?-90:-70)+' C-110 -70 -80 -50 -60 -20 Z" fill="#ffd9a8" stroke="#d99a55" stroke-width="3"/><path d="M10 -30 C40 '+(big?-120:-90)+' 100 '+(big?-130:-95)+' '+(big?140:110)+' '+(big?-90:-70)+' C95 -70 60 -50 40 -20 Z" fill="#ffe6c4" stroke="#d99a55" stroke-width="3"/>';
+    else g += '<path d="M-40 -25 C-60 -40 -55 -5 -30 10 C-10 5 0 -10 -10 -25 Z" fill="#ffd9a8" stroke="#d99a55" stroke-width="3"/>';
+  }
+
+  // あし
+  var legY = 36, footY = lying ? 50 : 66;
+  function leg(x, up, front){
+    if(sea && (type==="plesio"||type==="sea")) return '<ellipse cx="'+x+'" cy="'+(legY+14)+'" rx="22" ry="9" fill="'+dark+'" transform="rotate('+(front?20:-20)+' '+x+' '+(legY+14)+')"/>';
+    if(up) return '<path d="M'+(x-9)+' '+(legY-6)+' Q'+(x+12)+' '+(legY-10)+' '+(x+30)+' '+(legY-26)+' L'+(x+36)+' '+(legY-16)+' Q'+(x+16)+' '+(legY+6)+' '+(x-6)+' '+(legY+10)+' Z" fill="'+body+'" stroke="'+dark+'" stroke-width="3"/><path d="M'+(x+34)+' '+(legY-26)+' l6 -4 M'+(x+37)+' '+(legY-20)+' l7 -2" stroke="'+dark+'" stroke-width="2"/>';
+    var h = lying ? 12 : 30;
+    return '<rect x="'+(x-10)+'" y="'+legY+'" width="20" height="'+h+'" rx="9" fill="'+body+'" stroke="'+dark+'" stroke-width="3"/><ellipse cx="'+(x+3)+'" cy="'+(legY+h)+'" rx="15" ry="7" fill="'+body+'" stroke="'+dark+'" stroke-width="3"/>';
+  }
+  var armsUp = !!K.armsUp;
+  if(biped){
+    g += leg(-22, false) + leg(22, false);
+    // まえあし（うで）
+    if(armsUp) g += '<path d="M30 -10 Q50 -20 58 -40 L66 -34 Q58 -10 36 2 Z" fill="'+body+'" stroke="'+dark+'" stroke-width="3"/>';
+    else g += '<path d="M30 -8 Q48 -4 50 12 L42 16 Q38 4 26 2 Z" fill="'+body+'" stroke="'+dark+'" stroke-width="3"/>';
+    if(K.clawBig) g += '<path d="M46 10 l14 12 l-16 -4 Z" fill="#fff7d6" stroke="'+dark+'" stroke-width="2"/>';
+  } else if(type === "ptero"){
+    g += leg(-10, false) + leg(15, false);
+  } else {
+    g += leg(-40, false) + leg(-15, false) + leg(25, false) + leg(45, armsUp, true);
+  }
+
+  // せなか
+  var back = "";
+  if(K.backNone) back = "none";
+  else if(K.backPlates) back = "plates";
+  else if(K.backSpikes) back = "spikes";
+  else if(K.backSail) back = "sail";
+  else if(K.backArmor) back = "armor";
+  else if(type === "stego") back = "plates";
+  else if(type === "spino" || type === "sail") back = "sail";
+  else if(type === "ankylo") back = "armor";
+  if(back === "plates"){ for(var p=0;p<5;p++){ var px=-50+p*24, ph=(p===2||p===1||p===3)?46:32; var back_s = '<path d="M'+px+' -30 Q'+(px+10)+' '+(-30-ph)+' '+(px+22)+' -32 Z" fill="#ffb36b" stroke="#c9773a" stroke-width="2.5"/>'; g += back_s; } }
+  if(back === "spikes"){ var down = !!K.spikesDown; for(var q=0;q<6;q++){ var qx=-55+q*20; g += down ? '<path d="M'+qx+' -36 l16 -4 l-12 8 Z" fill="#fff7d6" stroke="'+dark+'" stroke-width="2"/>' : '<path d="M'+qx+' -34 l8 -26 l8 26 Z" fill="#fff7d6" stroke="'+dark+'" stroke-width="2"/>'; } }
+  if(back === "sail"){ g += '<path d="M-50 -30 Q-30 -100 0 -104 Q30 -100 45 -30 Z" fill="#ff9f7a" stroke="#c9603a" stroke-width="3" opacity=".95"/>'; for(var sb=-30; sb<=30; sb+=15) g += '<path d="M'+sb+' -32 L'+sb*0.9+' -96" stroke="#c9603a" stroke-width="2" opacity=".6"/>'; }
+  if(back === "armor"){ for(var a=0;a<7;a++){ g += '<circle cx="'+(-55+a*18)+'" cy="'+(-34 + Math.abs(a-3)*3)+'" r="7" fill="'+dark+'"/>'; } }
+
+  // からだ
+  g += '<ellipse cx="0" cy="0" rx="72" ry="46" fill="'+body+'" stroke="'+dark+'" stroke-width="3.5"/>';
+  g += '<ellipse cx="8" cy="16" rx="48" ry="24" fill="'+belly+'" opacity=".9"/>';
+  // もよう
+  var pat = "";
+  if(K.patStripe){ for(var st=-45; st<=45; st+=18) pat += '<path d="M'+st+' -44 Q'+(st+6)+' -10 '+st+' 20" stroke="'+dark+'" stroke-width="6" fill="none" opacity=".55"/>'; }
+  if(K.patDot){ [[-40,-15],[-15,-28],[10,-18],[35,-25],[-28,5],[20,2],[45,-5]].forEach(function(d){ pat += '<circle cx="'+d[0]+'" cy="'+d[1]+'" r="6" fill="'+dark+'" opacity=".6"/>'; }); }
+  if(K.patHeart){ [[-35,-15],[0,-25],[32,-12],[-10,0],[22,4]].forEach(function(d){ pat += '<text x="'+d[0]+'" y="'+d[1]+'" font-size="16" text-anchor="middle">💗</text>'; }); }
+  if(K.patStar){ [[-35,-15],[0,-25],[32,-12],[-10,0],[22,4]].forEach(function(d){ pat += '<text x="'+d[0]+'" y="'+d[1]+'" font-size="16" text-anchor="middle">⭐</text>'; }); }
+  if(pat) g += '<g clip-path="url(#'+uidS+'b)">'+pat+'</g>';
+  // よごれ（どろ）
+  if(K.dirty){ [[-40,10,"#8b5a2b"],[-10,25,"#7a4b22"],[25,18,"#8b5a2b"],[45,-5,"#6f4520"],[-55,-8,"#7a4b22"],[5,-5,"#8b5a2b"]].forEach(function(d){ g += '<ellipse cx="'+d[0]+'" cy="'+d[1]+'" rx="9" ry="6" fill="'+d[2]+'" opacity=".75"/><circle cx="'+(d[0]+8)+'" cy="'+(d[1]-5)+'" r="3" fill="'+d[2]+'" opacity=".7"/>'; }); }
+
+  // くび と あたま
+  var neckBent = !!K.neckBent, neckLong = !!K.neckLong || longNeck;
+  var hx, hy; // あたま の ちゅうしん
+  var neck;
+  if(longNeck && !neckBent){ hx = 118; hy = -118; neck = 'M30 -25 C50 -70 70 -110 100 -125 L128 -105 C100 -90 78 -50 62 0 Z'; }
+  else if(longNeck && neckBent){ hx = 100; hy = -50; neck = 'M30 -25 C60 -80 110 -100 120 -60 C126 -40 112 -30 104 -44 C100 -70 70 -50 62 0 Z'; }
+  else if(neckBent){ hx = 92; hy = 22; neck = 'M35 -28 C70 -40 100 -20 100 10 L80 30 C78 0 60 -8 45 8 Z'; }
+  else if(neckLong){ hx = 100; hy = -100; neck = 'M32 -26 C45 -60 60 -90 84 -104 L112 -88 C90 -74 74 -44 64 0 Z'; }
+  else { hx = 86; hy = -58; neck = 'M32 -28 C50 -50 58 -62 66 -70 L96 -48 C84 -36 74 -14 66 4 Z'; }
+  if(K.headUp && !neckBent){ hy -= 14; }
+  if(K.headDown){ hy += 30; hx += 6; }
+  if(type === "ptero"){ hx += 6; }
+  g += '<path d="'+neck+'" fill="'+body+'" stroke="'+dark+'" stroke-width="3.5" stroke-linejoin="round"/>';
+  g += '<path d="'+neck+'" fill="'+body+'"/>';
+
+  var headTilt = K.headDown ? 18 : K.headUp ? -14 : 0;
+  var H = '<g transform="translate('+hx+','+hy+') rotate('+headTilt+')">';
+  // フリル
+  if(type === "ceratops"){ H += '<path d="M-14 -10 A40 40 0 0 1 -10 34 L-30 20 Z" fill="#ffcc80" stroke="#c98a3a" stroke-width="3"/><circle cx="-30" cy="-22" r="34" fill="#ffcc80" stroke="#c98a3a" stroke-width="3"/>'; for(var fr=0;fr<6;fr++){ var fa = Math.PI*0.6 + fr*Math.PI*0.28; H += '<circle cx="'+(-30+Math.cos(fa)*34)+'" cy="'+(-22+Math.sin(fa)*34)+'" r="5" fill="#fff2d0" stroke="#c98a3a" stroke-width="2"/>'; } }
+  // とさか
+  if(K.crestLong || (type === "hadro" && sp.n === "パラサウロロフス")) H += '<path d="M-6 -28 Q-40 -50 -70 -40 Q-40 -34 -8 -16 Z" fill="'+dark+'"/>';
+  else if(K.crest || (type === "hadro" && sp.n === "コリトサウルス")) H += '<path d="M-10 -28 Q0 -56 18 -30 Z" fill="'+dark+'"/>';
+  if(type === "pachy") H += '<path d="M-26 -22 A28 24 0 0 1 24 -24 Z" fill="'+dark+'"/><g fill="#fff7d6"><circle cx="-24" cy="-16" r="3"/><circle cx="22" cy="-16" r="3"/></g>';
+  if(type === "ptero") H += '<path d="M-20 -10 L-62 -30 L-18 -24 Z" fill="'+dark+'"/>';
+
+  // あたま
+  if(type === "ptero" || type === "ceratops"){
+    H += '<path d="M-26 -22 Q10 -34 40 -16 L'+(type==="ptero"?78:50)+' -2 Q40 20 0 24 Q-30 20 -28 -4 Z" fill="'+body+'" stroke="'+dark+'" stroke-width="3.5"/>';
+  } else {
+    H += '<ellipse cx="0" cy="0" rx="36" ry="28" fill="'+body+'" stroke="'+dark+'" stroke-width="3.5"/>';
+    H += '<ellipse cx="22" cy="8" rx="20" ry="15" fill="'+body+'"/>';
+  }
+
+  // つの
+  var hornCount = 0;
+  if(K.hornNone) hornCount = 0;
+  else if(K.horn1) hornCount = 1;
+  else if(K.horn2) hornCount = 2;
+  else if(K.horn3) hornCount = 3;
+  else if(type === "ceratops") hornCount = 3;
+  var broken = !!K.hornBroken;
+  var brokenAll = broken && !K.hornBrokenOne;
+  if(hornCount){
+    var hp = hornCount === 1 ? [[30,-8]] : hornCount === 2 ? [[4,-26],[24,-16]] : [[2,-26],[20,-20],[42,-4]];
+    if(type==="ceratops" && !K.horn1 && !K.horn2) hp = [[4,-24],[22,-18],[40,-2]];
+    hp.forEach(function(h, idx){
+      var isBroken = broken && (brokenAll || idx === 0);
+      if(isBroken){
+        H += '<path d="M'+(h[0]-6)+' '+h[1]+' l3 -12 l4 5 l4 -4 l3 11 Z" fill="#fff7d6" stroke="#b9a36a" stroke-width="2"/>';
+        H += '<path d="M'+(h[0]+12)+' '+(h[1]-22)+' l10 -8 l-4 12 Z" fill="#fff7d6" stroke="#b9a36a" stroke-width="2" transform="rotate(30 '+(h[0]+12)+' '+(h[1]-22)+')"/>';
+      } else {
+        var big = (type==="ceratops" && idx<2) ? 34 : 24;
+        H += '<path d="M'+(h[0]-7)+' '+h[1]+' L'+(h[0]+2)+' '+(h[1]-big)+' L'+(h[0]+9)+' '+h[1]+' Z" fill="#fff7d6" stroke="#b9a36a" stroke-width="2"/>';
+      }
+    });
+  } else if(broken){
+    H += '<path d="M0 -26 l3 -10 l4 5 l4 -4 l3 9 Z" fill="#fff7d6" stroke="#b9a36a" stroke-width="2"/>';
+  }
+
+  // め
+  var ex = 8, ey = -8;
+  var closed = !!K.eyesClosed || !!K.sleeping;
+  var dead = !!K.dead;
+  var xeye = dead || K.eyeBatsu;
+  if(closed && !dead){
+    H += '<path d="M'+(ex-9)+' '+ey+' Q'+ex+' '+(ey+8)+' '+(ex+9)+' '+ey+'" stroke="#333" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+  } else if(xeye){
+    H += '<path d="M'+(ex-8)+' '+(ey-8)+' L'+(ex+8)+' '+(ey+8)+' M'+(ex+8)+' '+(ey-8)+' L'+(ex-8)+' '+(ey+8)+'" stroke="#333" stroke-width="4" stroke-linecap="round"/>';
+  } else if(K.eyeStar){
+    H += '<text x="'+ex+'" y="'+(ey+8)+'" font-size="24" text-anchor="middle">⭐</text>';
+  } else if(K.eyeHeart){
+    H += '<text x="'+ex+'" y="'+(ey+8)+'" font-size="22" text-anchor="middle">💗</text>';
+  } else {
+    var er = K.eyeMaru ? 11 : 10;
+    H += '<circle cx="'+ex+'" cy="'+ey+'" r="'+er+'" fill="#fff" stroke="#333" stroke-width="2.5"/><circle cx="'+(ex+2)+'" cy="'+(ey+1)+'" r="5.5" fill="#222"/><circle cx="'+(ex+4)+'" cy="'+(ey-2)+'" r="2" fill="#fff"/>';
+  }
+  if(K.angry) H += '<path d="M'+(ex-12)+' '+(ey-18)+' L'+(ex+8)+' '+(ey-12)+'" stroke="#333" stroke-width="3.5" stroke-linecap="round"/>';
+  // ほっぺ
+  H += '<circle cx="'+(ex-16)+'" cy="'+(ey+14)+'" r="6" fill="#ff9aa8" opacity=".7"/>';
+  // なみだ
+  if(K.crying){
+    H += '<path d="M'+(ex-2)+' '+(ey+10)+' q-6 10 0 14 q6 -4 0 -14 Z" fill="#5ab4f0" stroke="#2d7fbf" stroke-width="1.5"/>';
+    H += '<path d="M'+(ex+6)+' '+(ey+22)+' q-5 8 0 11 q5 -3 0 -11 Z" fill="#5ab4f0" stroke="#2d7fbf" stroke-width="1.5"/>';
+    H += '<path d="M'+(ex-10)+' '+(ey+26)+' q-4 7 0 10 q4 -3 0 -10 Z" fill="#5ab4f0" stroke="#2d7fbf" stroke-width="1.5"/>';
+  }
+  // くち
+  var open = K.mouthOpen || K.roar || K.fight;
+  var teeth = !(K.teethNone);
+  if(open){
+    H += '<path d="M6 12 Q24 10 40 8 Q34 28 16 26 Q8 22 6 12 Z" fill="#b8323f" stroke="#333" stroke-width="2.5"/>';
+    if(teeth){
+      var tb = K.teethBroken;
+      H += '<path d="M12 12 l3 '+(tb?4:7)+' l3 -7 M24 11 l3 '+(tb?3:7)+' l3 -7 M34 9 l2 5 l3 -5" fill="#fff" stroke="#fff" stroke-width="1.5"/>';
+    }
+    if(K.eating) H += '<text x="44" y="26" font-size="18">🌿</text>';
+  } else if(K.mFrown){
+    H += '<path d="M10 18 Q24 10 40 16" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  } else {
+    H += '<path d="M8 12 Q24 24 42 10" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    if(teeth && K.teethSharp) H += '<path d="M18 16 l2 6 l3 -5 M28 17 l2 6 l3 -5" fill="#fff" stroke="#fff"/>';
+    if(K.teethBroken) H += '<path d="M22 16 l3 4 l2 -4" fill="#fff" stroke="#999"/>';
+  }
+  if(K.grandpa){ H += '<path d="M-14 -4 q8 -6 16 0" stroke="#fff" stroke-width="3" fill="none"/><circle cx="-18" cy="4" r="9" fill="none" stroke="#666" stroke-width="2"/><path d="M-9 4 L4 0" stroke="#666" stroke-width="2"/>'; }
+  if(dead){ H += '<circle cx="0" cy="0" r="0" fill="none"/>'; }
+  // やけど（あたま）
+  if(K.burnHead) H += '<text x="-20" y="-30" font-size="18">🔥</text>';
+  H += '</g>';
+  g += H;
+
+  // ひ を ふく
+  if(K.fire){ var fx0 = hx + 44, fy0 = hy + 12; g += '<path d="M'+fx0+' '+fy0+' q20 -16 34 -4 q-8 4 -4 12 q14 -6 24 6 q-20 14 -40 6 q-12 -4 -14 -20 Z" fill="#ff9f1c" stroke="#e8590c" stroke-width="2"/><path d="M'+(fx0+6)+' '+(fy0+2)+' q12 -8 20 -2 q-8 6 -4 10 q-10 2 -16 -8 Z" fill="#ffe066"/>'; }
+
+  // けが：やさしい まんが ふう
+  if(K.hurt || K.bitten){
+    g += '<g transform="translate(-10,-6) rotate(-20)"><rect x="-16" y="-6" width="32" height="12" rx="4" fill="#ffe0b8" stroke="#d8a870" stroke-width="2"/><rect x="-5" y="-6" width="10" height="12" fill="#fff1dc"/></g>';
+  }
+  if(K.bitten){
+    var n = K.bloodMuch ? 5 : K.bloodLittle ? 2 : 3;
+    for(var b=0;b<n;b++){ var bx = 10 + b*11, by = 20 + (b%2)*8; g += '<path d="M'+bx+' '+by+' q-5 8 0 11 q5 -3 0 -11 Z" fill="#ef6b6b" stroke="#c9484f" stroke-width="1.2"/>'; }
+    g += '<text x="30" y="-2" font-size="14" opacity=".9">💢</text>';
+  }
+  if(K.burn){
+    var bp = K.burnTail ? [-70, 0] : K.burnHead ? null : [0, 10];
+    if(bp){ g += '<ellipse cx="'+bp[0]+'" cy="'+bp[1]+'" rx="16" ry="10" fill="#8a5a44" opacity=".45"/>'; g += '<text x="'+(bp[0]-9)+'" y="'+(bp[1]-8)+'" font-size="20">🔥</text>'; }
+    else { g += '<ellipse cx="'+(hx-10)+'" cy="'+(hy-20)+'" rx="12" ry="7" fill="#8a5a44" opacity=".4"/>'; }
+  }
+  if(K.sick){ g += '<text x="'+(hx-40)+'" y="'+(hy-30)+'" font-size="20">🤒</text>'; }
+  g += '</g>';
+
+  // 左右反転 の とき 文字 が 反転 しない よう、バッジ は 外
+  s += g;
+
+  // バッジ（じょうたい）
+  var badges = [];
+  if(K.sleeping) badges.push("💤");
+  if(K.angry) badges.push("😡");
+  if(K.happy) badges.push("😄");
+  if(K.fire) badges.push("🔥");
+  if(K.hurt) badges.push("🩹");
+  if(K.dead) badges.push("👻");
+  if(K.fight) badges.push("💥");
+  if(K.moving) badges.push("💨");
+  if(K.stopped) badges.push("🛑");
+  if(K.hungry) badges.push("🍖");
+  if(K.full) badges.push("😋");
+  if(K.playing) badges.push("⚽");
+  if(K.winning) badges.push("🏆");
+  if(K.losing) badges.push("💦");
+  if(K.roar && !open) badges.push("📣");
+  if(K.roar) badges.push("📣");
+  if(K.kyuu) badges.push("🐤");
+  if(K.gururu) badges.push("😾");
+  if(K.alone) badges.push("☝️");
+  if(K.foodMeat) badges.push("🍖"); if(K.foodPlant) badges.push("🌿"); if(K.foodFish) badges.push("🐟");
+  if(K.chKind) badges.push("🥰"); if(K.chGenki) badges.push("😆"); if(K.chShy) badges.push("☺️");
+  badges = badges.filter(function(v,i,a){ return a.indexOf(v)===i; }).slice(0,8);
+  badges.forEach(function(b, i){
+    var bx = 26 + (i % 2) * 0, by = 30 + i * 32;
+    if(i >= 4){ bx = 374; by = 30 + (i-4) * 32; }
+    s += '<circle cx="'+bx+'" cy="'+by+'" r="15" fill="#fff" stroke="#ffd27a" stroke-width="3"/><text x="'+bx+'" y="'+(by+7)+'" font-size="19" text-anchor="middle">'+b+'</text>';
+  });
+  if(K.fight){ s += '<text x="330" y="150" font-size="40">💥</text><path d="M300 190 l14 -6 M304 204 l16 2 M296 176 l10 -12" stroke="#ff9f1c" stroke-width="4" stroke-linecap="round"/>'; }
+  if(K.moving){ s += '<path d="M40 200 h30 M34 214 h24 M44 228 h20" stroke="#9cc" stroke-width="4" stroke-linecap="round"/>'; }
+
+  // なかま / あいて
+  function mini(x, y, c, label){
+    return '<g transform="translate('+x+','+y+') scale(.42)"><path d="M-55 0 C-100 -10 -140 -16 -160 -24 C-140 0 -100 14 -50 14 Z" fill="'+c+'"/><ellipse cx="0" cy="0" rx="70" ry="44" fill="'+c+'"/><path d="M32 -28 C50 -50 58 -62 66 -70 L96 -48 C84 -36 74 -14 66 4 Z" fill="'+c+'"/><ellipse cx="86" cy="-58" rx="36" ry="28" fill="'+c+'"/><circle cx="94" cy="-66" r="7" fill="#fff"/><circle cx="96" cy="-65" r="3.5" fill="#222"/><rect x="-30" y="34" width="18" height="30" rx="8" fill="'+c+'"/><rect x="14" y="34" width="18" height="30" rx="8" fill="'+c+'"/></g>' + (label ? '<text x="'+x+'" y="'+(y+48)+'" font-size="13" text-anchor="middle" fill="#4a3b2a" font-weight="bold">'+esc(label)+'</text>' : '');
+  }
+  if(K.friends){ s += mini(left ? 340 : 62, 215, "#f3b36b", "なかま"); }
+  if(K.opponent){ s += '<g transform="translate('+(left?0:400)+',0) scale('+(left?1:-1)+',1)">' + mini(62, 200, "#c99bea", "") + '</g>'; s += '<text x="'+(left?62:338)+'" y="250" font-size="12" text-anchor="middle" fill="#4a3b2a" font-weight="bold">'+esc(K.opponent)+'</text>'; }
+
+  // じゆう・カスタム の こたえ は シール に
+  var stickers = store.results.filter(function(r){ return r.custom || (!r.k && r.t); });
+  stickers.slice(0,6).forEach(function(r, i){
+    var txt = r.t;
+    var w = Math.min(120, Math.max(44, txt.length * 14 + 14));
+    var n1 = Math.min(stickers.length, 3);
+    var sx = 200 - (n1 * 130)/2 + (i % 3) * 130 + (130 - w)/2;
+    var sy = 284;
+    if(i >= 3){ sy = 42; sx = 60 + (i-3)*100 + (100 - w)/2; }
+    s += '<rect x="'+sx+'" y="'+(sy-15)+'" width="'+w+'" height="22" rx="11" fill="#fff" stroke="#ff9f43" stroke-width="2.5"/><text x="'+(sx + w/2)+'" y="'+(sy+1)+'" font-size="13" text-anchor="middle" fill="#4a3b2a" font-weight="bold">'+esc(txt.length>8?txt.slice(0,8)+'…':txt)+'</text>';
+  });
+  if(sp.n) s += '<text x="200" y="22" font-size="18" text-anchor="middle" fill="#4a3b2a" font-weight="bold">'+esc(sp.n)+'</text>';
+  svg.innerHTML = s;
+}
+
+/* ======================= はじめ ======================= */
+setupSummary();
+renderAll();
+if(!store.started && !store.results.length) showView("species");
+
+/* テスト よう */
+window.__dd = { makeFaces: makeFaces, countsOf: countsOf, store: function(){ return store; }, questions: QUESTIONS, follow: FOLLOWUPS, species: SPECIES, openById: function(id){ openRoll({ q: findQ(id) }); }, faces: function(){ return R ? R.faces.slice() : null; }, opts: function(){ return R ? R.options.map(function(o){return o.t;}) : null; } };
+</script>
+</body>
+</html>
